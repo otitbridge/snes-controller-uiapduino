@@ -1,0 +1,455 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "firmware_sha256": "f68a5134ae845d3145bde60f808890ba22c713dc239ac5b877fb328d412243c1",
+  "scope": "Mac physical jumper input, raw HID reports and GameController state snapshots. Not an iPad/Delta test.",
+  "environment": {
+    "macos": "26.7.1",
+    "board": "Spare UIAPduino; SFC disconnected",
+    "background_monitoring": true
+  },
+  "individual": {
+    "user_reply": "完了",
+    "raw_reports": [
+      {
+        "event": "sample",
+        "seconds": 13.048266,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 17.71557,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 20.819189,
+        "dpad": 8,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 28.879495,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 31.894021,
+        "dpad": 0,
+        "home": 1,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 39.555335,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 0
+      }
+    ],
+    "raw_hold_seconds": {
+      "button_1": 4.667304,
+      "right": 8.060306,
+      "home": 7.661314
+    },
+    "raw_final_neutral": true,
+    "raw_invalid": 0,
+    "raw_exit_code": 0,
+    "gc_exit_code": 0,
+    "gc_callback_changes_observed": 0,
+    "gc_snapshot_observations": [
+      {
+        "seconds": 5.098224624991417,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 10.098378208465874,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 15.098343208432198,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [
+          "Button A"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 20.098247250076383,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 25.09816037490964,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 30.098283791914582,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [
+          "Button Menu"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 35.09823595825583,
+        "event": "heartbeat",
+        "active": true,
+        "pressed": [
+          "Button Menu"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 40.09807183314115,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 45.098040875047445,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 50.0980469584465,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 55.098091166466475,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 60.09811970824376,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 65.09839125024155,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 70.0979617498815,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 75.09866283321753,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 80.09810654167086,
+        "event": "heartbeat",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      },
+      {
+        "seconds": 81.89805533317849,
+        "event": "finished",
+        "active": false,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        }
+      }
+    ],
+    "assessment": "Raw HID shows each hold/release. Five-second GC snapshots show Button A, DPad Right and Button Menu while held, and final neutral. Intermediate releases and exact duration are established by raw HID, not GC callbacks.",
+    "logs": {
+      "gamepad-dpad-raw-input-2026-11-11-02.jsonl": "a1e5938c6f3ebee304b5ac01586d85224d24851cd8a953836cefe2ea23bae183",
+      "gamepad-dpad-gc-input-2026-11-11-02.jsonl": "55eeaee2dc959b291053dd3d70af0f2161bd8e556c1c0ae23dbb81250a58ec67"
+    },
+    "recorder_sources": {
+      "scripts/read_gamecontroller.m": "175f647c1fbf6cc030d38a8d80e7b1e12b797be2e0b3b65e7a2831393d5f0647",
+      "scripts/read_gamecontroller.py": "4235b7318175390db65965b529784536d6b0604e963b6b5b092b7a31426a96a5",
+      "scripts/read_gamepad_hid.c": "7216075f133d7e1385045a215644572098880a1169900e24e0db8ff041eeee6e"
+    }
+  },
+  "other_sessions": {
+    "01": "No user operation; stopped before fresh session. Raw recorder exit 5 means no samples, not an input failure.",
+    "raw_03": "Device absent at start; exited 3 without samples. User then reported normal reconnection."
+  },
+  "combined": {
+    "user_reply": "完了",
+    "result": "PASS_WITH_OBSERVATION",
+    "raw_reports": [
+      {
+        "event": "sample",
+        "seconds": 99.374902,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 102.972529,
+        "dpad": 8,
+        "home": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 110.906879,
+        "dpad": 8,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 110.955832,
+        "dpad": 8,
+        "home": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 111.066468,
+        "dpad": 8,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 135.877843,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 140.117538,
+        "dpad": 0,
+        "home": 1,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 148.006312,
+        "dpad": 0,
+        "home": 0,
+        "buttons": 0
+      }
+    ],
+    "raw_invalid": 0,
+    "raw_exit_code": 0,
+    "gc_exit_code": 0,
+    "simultaneous_hold_seconds": 7.93435,
+    "right_total_hold_seconds": 32.905314,
+    "right_only_after_stable_button_release_seconds": 24.811375,
+    "home_hold_seconds": 7.888774,
+    "right_total_30s_criterion": "PASS",
+    "requested_35s_after_partial_release": "NOT_MET",
+    "button_release_observation": {
+      "reassertion_count": 1,
+      "window_seconds": 0.159589,
+      "cause": "UNDETERMINED; jumper contact is a possibility, not established",
+      "right_remained_held": true
+    },
+    "gc_state_changes": [
+      {
+        "seconds": 11.800255791749805,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        },
+        "active": true
+      },
+      {
+        "seconds": 132.50045354152098,
+        "pressed": [
+          "Button A"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 136.0996735417284,
+        "pressed": [
+          "Button A",
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 144.00021849991754,
+        "pressed": [
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 144.10385425016284,
+        "pressed": [
+          "Button A",
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 144.1995333749801,
+        "pressed": [
+          "Direction Pad Right"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 1,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 169.00258454168215,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 173.19928583316505,
+        "pressed": [
+          "Button Menu"
+        ],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      },
+      {
+        "seconds": 181.10034370841458,
+        "pressed": [],
+        "axes": {
+          "Direction Pad X Axis": 0,
+          "Direction Pad Y Axis": 0
+        },
+        "active": false
+      }
+    ],
+    "final_neutral": true,
+    "gc_sampling_interval_seconds": 0.1,
+    "logs": {
+      "gamepad-dpad-raw-input-2026-11-11-04.jsonl": "e0239e165faa27d2d2b001756bdcf75a029126094b74f55299b341970d1d79a3",
+      "gamepad-dpad-gc-input-2026-11-11-03.jsonl": "6085417664814a0fe5265da61337ce88432955955cf3c2e6acd5bd355c981e89"
+    },
+    "recorder_sources": {
+      "scripts/read_gamecontroller.m": "652c9cf8054b58ac1d0d7d6931a2bfcd771122a063c39eed0a385ce45f670407",
+      "scripts/read_gamecontroller.py": "4235b7318175390db65965b529784536d6b0604e963b6b5b092b7a31426a96a5",
+      "scripts/read_gamepad_hid.c": "7216075f133d7e1385045a215644572098880a1169900e24e0db8ff041eeee6e"
+    }
+  },
+  "limitations": [
+    "Raw and GC timestamps use separate monotonic origins and must not be directly subtracted.",
+    "GC input callback emitted no changes; recorder subsequently augmented with 100ms state comparisons.",
+    "Only three physically wired inputs tested; no SFC integration."
+  ],
+  "status": "MAC_INPUT_COMPLETE_WITH_OBSERVATION"
+}

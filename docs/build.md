@@ -148,5 +148,7 @@ clang -std=c11 -Wall -Wextra -Werror scripts/read_keyboard_hid.c -framework IOKi
 ## ゲームパッドの実験版
 
 `feature/usb-gamepad` では、別スケッチ・別コアコピーで最小ゲームパッドをビルドできます。
-MacでのHID認識と手動版のボタン1・右方向の単独操作まで確認済みですが、同時入力・Deltaは未確認で通常使用向けではありません。ビルド引数、予備基板での入力配線、検証範囲は
+現在はユーザー指示で実験を一時停止しています。DPad・Home比較版はMacのGameControllerで認識・入力を確認済みですが、iPadのDelta一覧には表示されず、通常使用向けではありません。[中断時点まとめ](development/gamepad-status.md) に各構成の結果を整理しています。ビルド引数、予備基板での入力配線、検証範囲は
 [ゲームパッドの開発資料](development/gamepad.md) を参照してください。
+通信処理の比較候補は `bash scripts/build_gamepad.sh manual transport` で別のコア・ビルド先へ生成します。[候補の内容と実機未確認の範囲](development/gamepad-transport.md) を確認してください。
+DPad・Home記述子の比較版は `bash scripts/build_gamepad.sh manual dpad` です。[入力と比較条件](development/gamepad-dpad.md) を確認してください。

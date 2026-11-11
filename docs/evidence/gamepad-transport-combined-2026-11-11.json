@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Transport candidate physical combined input, partial release and right hold >=30 seconds on Mac.",
+  "firmware": {
+    "mode": "gamepad-transport-manual",
+    "bin_sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008"
+  },
+  "procedure": {
+    "operator": "user",
+    "board": "SFC-disconnected spare UIAPduino",
+    "requested": "Connect pins 7 and 8 to GND, hold about 5 seconds; open pin 7 and keep pin 8 connected >=35 seconds, then open pin 8.",
+    "user_reply": "完了"
+  },
+  "capture": {
+    "tool": "scripts/read_gamepad_hid.c",
+    "source_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0",
+    "local_log": ".local/logs/gamepad-transport-combined-2026-11-11-01.jsonl",
+    "log_sha256": "5b4ed771d20857def2c963eb645b4a0abe253700c2ac7fd4fdd78fb7c095c185",
+    "samples": 4,
+    "invalid": 0,
+    "exit_code": 0,
+    "stopped": true
+  },
+  "observations": {
+    "events": [
+      {
+        "event": "sample",
+        "seconds": 20.164219,
+        "x": 0,
+        "y": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 24.154113,
+        "x": 127,
+        "y": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 34.522795,
+        "x": 127,
+        "y": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 62.922703,
+        "x": 0,
+        "y": 0,
+        "buttons": 0
+      }
+    ],
+    "combined_hold_seconds": 10.368682,
+    "right_only_after_partial_release_seconds": 28.399908,
+    "total_right_hold_seconds": 38.76859,
+    "extra_transitions": 0,
+    "final_state": {
+      "x": 0,
+      "y": 0,
+      "buttons": 0
+    }
+  },
+  "assessment": {
+    "combined_input": "PASS",
+    "partial_release_preserves_right": "PASS",
+    "right_hold_at_least_30_seconds": "PASS",
+    "final_release": "PASS",
+    "requested_35_seconds_after_partial_release": "NOT_MET: right-only interval was 28.399908 seconds; total uninterrupted right hold exceeded 30 seconds."
+  },
+  "limitations": [
+    "Host report timestamps, not electrical timing measurements.",
+    "No intermediate release was received; USB wire-level ACK/NAK behavior was not captured.",
+    "The >=30-second result applies to total right hold, not to the interval after button1 release.",
+    "Mac GameController discovery remains at zero; no iPad discovery result for this candidate yet."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

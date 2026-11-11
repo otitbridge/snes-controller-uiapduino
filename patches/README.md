@@ -83,3 +83,9 @@ GET_REPORTの試験は実際の設定マクロ・クラス要求ルーティン�
 抜き出して使います。元設定で空の応答を再現し、変更後のキーボード／マウスの内容、要求長、
 未対応要求、SET_REPORTでの状態不変、2回の状態更新後もEP0返信のコピーが保持されることを
 通常構成とASan／UBSanで確認します。USBの電気信号や実際のホスト要求の記録とは別です。
+
+## 実験用ゲームパッドの通信処理候補
+
+`uiap-1.2.15-gamepad-transport.patch` はゲームパッド基準版パッチの後に、別の `gamepad-transport` コアコピーへ適用します。ACK前の再送データ固定、NAK、idle要求、configuration要求を追加します。通常キーボード用コアへは適用しません。[実験範囲・検証・制約](../docs/development/gamepad-transport.md) を参照してください。
+
+`uiap-1.2.15-gamepad-dpad.patch` は上記2パッチの後に、別の `gamepad-dpad` コアコピーへ適用します。記述子をDPad・Home・8ボタンへ変更し、専用入力APIをヘッダへ追加します。通信処理のCソースは変更しません。[比較版の仕様](../docs/development/gamepad-dpad.md) を参照してください。

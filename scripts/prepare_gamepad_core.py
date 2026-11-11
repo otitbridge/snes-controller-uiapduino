@@ -3,6 +3,12 @@
 # Copyright (c) 2026 otitbridge
 """Prepare the isolated experimental gamepad core, retaining both keyboard cores."""
 from prepare_sfc_core import main
+import argparse
 
 if __name__ == '__main__':
-    main('gamepad')
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--dpad', action='store_true', help='prepare the separate DPad/Home comparison')
+    group.add_argument('--transport', action='store_true', help='prepare the separate transport candidate')
+    args = parser.parse_args()
+    main('gamepad-dpad' if args.dpad else 'gamepad-transport' if args.transport else 'gamepad')

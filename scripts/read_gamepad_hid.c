@@ -24,14 +24,24 @@ static void input_report(void* context, IOReturn result, void* sender,
                          uint8_t* report, CFIndex length) {
     (void)context; (void)sender;
     if (result != kIOReturnSuccess || type != kIOHIDReportTypeInput ||
-        report_id != 0 || length != 3 || report[0] == 0x80 || report[1] == 0x80) {
+        report_id != 0 || length != 3 ||
+#ifdef UIAP_DPAD_REPORT
+        (report[0] & 0xf0) || (report[1] & 0xfe))
+#else
+        report[0] == 0x80 || report[1] == 0x80)
+#endif
+    {
         ++invalid; stopping = 1;
         fprintf(stderr, "Invalid gamepad report: result=0x%08x id=%u length=%ld\n",
                 (unsigned)result, (unsigned)report_id, (long)length);
         return;
     }
     ++samples;
+#ifdef UIAP_DPAD_REPORT
+    printf("{\"event\":\"sample\",\"seconds\":%.6f,\"dpad\":%d,\"home\":%d,\"buttons\":%u}\n",
+#else
     printf("{\"event\":\"sample\",\"seconds\":%.6f,\"x\":%d,\"y\":%d,\"buttons\":%u}\n",
+#endif
            seconds() - started, (int)(int8_t)report[0], (int)(int8_t)report[1],
            (unsigned)report[2]);
 }

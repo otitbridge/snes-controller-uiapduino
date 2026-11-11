@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Read-only Apple HID source, local mapping assets and existing daemon-log review; no new firmware build or flash.",
+  "firmware": {
+    "mode": "gamepad-transport-manual",
+    "bin_sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008",
+    "vid": "1209",
+    "pid": "D004",
+    "bcd_device": "0100",
+    "report_descriptor_hex": "05010905a101093009311581257f75089502810205091901290815002501750195088102c0"
+  },
+  "apple_source": {
+    "url": "https://github.com/apple-oss-distributions/IOHIDFamily/blob/main/IOHIDFamily/IOHIDEventDriver.cpp",
+    "retrieved_snapshot_sha256": "4ff88095065239c3f22056e5fb56243412c0e4bf2e953c5ce27d675fc85540ad",
+    "reference": "main at retrieval; repository commit not pinned",
+    "reviewed_functions": [
+      "checkGameControllerElement",
+      "processGameControllerElements",
+      "parseGameControllerElement",
+      "handleGameControllerReport"
+    ],
+    "observations": [
+      "Public source checks Button 1..8 and four explicit Generic Desktop DPad usages.",
+      "Consumer AC Home sets an internal flag; the flag also gates game-controller report processing.",
+      "Current descriptor lacks explicit DPad usages and AC Home."
+    ],
+    "limitations": [
+      "Public source not matched to the compiled driver on either tested Apple platform.",
+      "The actual path used for this device is not established.",
+      "Satisfying this code path is neither MFi certification nor a guarantee of GameController discovery."
+    ]
+  },
+  "mac_mapping_assets": {
+    "macos": "26.7.1",
+    "asset_family": "com_apple_MobileAsset_GameController_DB1",
+    "bundles": [
+      {
+        "bundle": "GameControllers-Custom.bundle",
+        "plist_sha256": "4e476b3f8ff25bfe822584b825305a052668cd38171a692fbd2c2af36c717cb3",
+        "bundle_version": "18.5.2",
+        "compatibility_version": "10.1.11",
+        "device_entry_count": 61,
+        "matching_vendor_entries": 0,
+        "matching_vid_pid_entries": 0
+      },
+      {
+        "bundle": "GameControllers-SDL.bundle",
+        "plist_sha256": "0a34340deefa939b6c4b733b40ce1985b3edb64ac870facf2c53ca0581963a15",
+        "bundle_version": "18.5.2",
+        "compatibility_version": "10.1.11",
+        "device_entry_count": 148,
+        "matching_vendor_entries": 0,
+        "matching_vid_pid_entries": 0
+      }
+    ],
+    "limitations": [
+      "Only the two inspected bundled mappings are covered; other driver/admission paths may exist.",
+      "No iPad mapping assets were inspected."
+    ]
+  },
+  "daemon_log": {
+    "process": "gamecontrollerd",
+    "local_timezone": "Asia/Tokyo",
+    "query_start": "2026-11-11 15:16:08",
+    "query_end": "2026-11-11 15:16:40",
+    "target_check_time": "2026-11-11 15:16:09.881",
+    "target_product": "UIAPduino Gamepad Probe",
+    "observed": "Target VID/PID/version and USB transport appear in supported-controller check initiation.",
+    "explicit_final_support_result": "NOT_OBSERVED_IN_QUERIED_WINDOW",
+    "rejection_reason": "NOT_OBSERVED",
+    "registry_ids_and_unrelated_events": "OMITTED"
+  },
+  "assessment": {
+    "cause": "UNDETERMINED",
+    "next_controlled_comparison": "Explicit four DPad usages plus 8 buttons and Consumer AC Home, with matching input report generation; unchanged device identity and transport.",
+    "comparison_implementation": "NOT_STARTED",
+    "new_hardware_test": "NOT_PERFORMED",
+    "sfc_integration": "NOT_STARTED"
+  },
+  "related_evidence": [
+    "gamepad-transport-upload-2026-11-11.json",
+    "gamepad-transport-delta-discovery-2026-11-11.json"
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

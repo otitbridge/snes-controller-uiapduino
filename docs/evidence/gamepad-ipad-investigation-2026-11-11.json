@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-11",
+  "scope": "DPad/Home gamepad: iPad discovery investigation and diagnostic app preparation",
+  "firmware": {
+    "variant": "gamepad-dpad-manual",
+    "sha256": "f68a5134ae845d3145bde60f808890ba22c713dc239ac5b877fb328d412243c1",
+    "changed_this_step": false
+  },
+  "research": {
+    "deltacore_commit": "869042a5699b19df3cf9f3369a950737ff818149",
+    "delta_parent_commit": "8d768919b1fb6bf99ec2899b6e8e0146a8268637",
+    "public_source_version": "2.0",
+    "exact_shipped_2_0_1_source_verified": false,
+    "findings": [
+      "Public discovery code wraps GCController enumeration and connection notifications without requiring Extended profile.",
+      "Public MFi input adapter uses physicalInputProfile elements.",
+      "microGamepad being non-nil does not establish a Micro-only device. Previous Mac probe did not measure the standard gamepad getter.",
+      "Current arbitrary-USB-HID admission conditions on iPadOS remain undetermined."
+    ]
+  },
+  "build": {
+    "result": "PASS_UNSIGNED_DEVICE_BUILD",
+    "xcode": "27.2",
+    "sdk": "iphoneos27.2",
+    "minimum_os": "16.0",
+    "scheme": "GameControllerProbe",
+    "command": "xcodebuild -project tools/ios-gamecontroller-probe/GameControllerProbe.xcodeproj -scheme GameControllerProbe -configuration Debug -sdk iphoneos -destination generic/platform=iOS -derivedDataPath .local/ios-gamecontroller-probe CODE_SIGNING_ALLOWED=NO build",
+    "warnings": [
+      "Deprecated gamepad getter is intentionally read to distinguish Standard availability.",
+      "AppIntents metadata extraction skipped (no dependency).",
+      "Local CoreSimulator services reported errors; generic physical-device build succeeded. No simulator run performed."
+    ]
+  },
+  "diagnostic": {
+    "poll_interval_seconds": 0.2,
+    "max_change_records": 100,
+    "storage": "in-memory; explicit clipboard copy",
+    "network_or_hid_writes": false,
+    "profiles_observed": [
+      "standard",
+      "micro",
+      "extended"
+    ],
+    "unsigned_built_plist_checked": true,
+    "ipad_installation": "NOT_PERFORMED",
+    "ipad_runtime_validation": "NOT_PERFORMED",
+    "visible_valid_signing_identity_count": 0,
+    "signing_check_scope": "Current execution context only; does not establish whether an Apple Account is configured in Xcode.",
+    "positive_control": "NOT_AVAILABLE"
+  },
+  "next_step": "Deferred by user. Preserve app sources and unsigned build evidence. On resumption, configure signing and inspect native GCController enumeration on iPad with existing firmware; zero count alone does not establish USB enumeration failure.",
+  "artifacts_sha256": {
+    "tools/ios-gamecontroller-probe/ProbeApp.swift": "b7c8fd39ee3c1e6a764e475a957d2c6d7c35b52d211721c4b3eec937b8f7c035",
+    "tools/ios-gamecontroller-probe/Info.plist": "938624aa5d20f01e2550c2c6a667d88788b1ba638861e49cbac8aa4875392990",
+    "tools/ios-gamecontroller-probe/GameControllerProbe.xcodeproj/project.pbxproj": "4c834a17b72d9a938af118067526169b4572cab3a0037f98196e96ea2d51157a",
+    ".local/logs/ios-gamecontroller-probe-build-2026-11-11.log": "75af1f6b3f4f037855199510dbe30a9437525235e2347d6cd1e7a664057e3c97",
+    ".local/research-ipad-ExternalGameControllerManager.swift": "fde3cc2ac4f10b145945e422ceeb321cedf48eef571ac3d380d731059be7ad32",
+    ".local/research-ipad-MFiGameController.swift": "73c5b17b4c4520d3d83277d99f90684e1656c178374776a214f884f53e71ae55"
+  },
+  "user_decision": {
+    "date": "2026-11-11",
+    "status": "DEFERRED_BY_USER",
+    "scope": "Diagnostic app installation and dependent iPad testing",
+    "report": "診断アプリの導入は保留する",
+    "resume_requires": "User instruction to resume"
+  },
+  "checkpoint_decision": {
+    "date": "2026-11-11",
+    "status": "PAUSED_BY_USER",
+    "scope": "Experimental gamepad implementation, investigation and hardware testing",
+    "action": "Organize and commit existing results; resume only on user instruction."
+  }
+}

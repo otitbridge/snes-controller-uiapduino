@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "User-reported iPad Delta and system-settings discovery of the transport candidate, in two separate questions.",
+  "firmware": {
+    "mode": "gamepad-transport-manual",
+    "bin_sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008"
+  },
+  "environment": {
+    "device": "iPad Air (M2), specified in procedure",
+    "last_reported_ipados": "26.5",
+    "last_reported_delta": "2.0.1",
+    "version_scope": "Versions were confirmed for the preceding baseline gamepad comparison, not re-read in this reply.",
+    "procedure": "Both input jumpers open; same cable, normal USB connection without RESET."
+  },
+  "observations": [
+    {
+      "source": "user_report",
+      "screen": "Delta > Settings > Controllers > Player 1",
+      "reply": "新しいコントローラーは表示されない",
+      "result": "NOT_LISTED"
+    },
+    {
+      "source": "user_report",
+      "screen": "iPad Settings > General",
+      "reply": "「ゲームコントローラ」の項目自体がない",
+      "result": "GAME_CONTROLLER_SETTINGS_ITEM_ABSENT"
+    }
+  ],
+  "assessment": {
+    "candidate_improves_discovery": "NOT_OBSERVED",
+    "ipad_usb_enumeration": "UNKNOWN",
+    "cause": "UNDETERMINED",
+    "assignment_and_gameplay": "NOT_REACHED",
+    "sfc_integration": "NOT_STARTED"
+  },
+  "related_evidence": [
+    "gamepad-transport-upload-2026-11-11.json",
+    "gamepad-transport-input-2026-11-11.json",
+    "gamepad-transport-combined-2026-11-11.json"
+  ],
+  "limitations": [
+    "Missing system-settings item does not prove that USB enumeration failed.",
+    "Mac IOHID input success does not establish iPad GameController compatibility.",
+    "This candidate does not change VID/PID or report descriptor.",
+    "The failure does not show that transport is fully correct, or that any single descriptor change will fix recognition.",
+    "No known-compatible controller positive control."
+  ],
+  "next_step": "Stop repeated reconnect/reflash tests of this unchanged candidate. Review device/profile admission and HID descriptor requirements from primary sources before choosing another controlled change.",
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}
