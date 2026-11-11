@@ -1,5 +1,9 @@
 # UIAPduinoコアのプロジェクト用パッチ
 
+通常キーボード版には以下の2パッチを使います。`feature/usb-gamepad` の
+`uiap-1.2.15-gamepad.patch` は、別の専用コピーに単独で適用する実験用パッチです。
+変更内容・制約・テストは [ゲームパッドの開発資料](../docs/development/gamepad.md) を参照してください。
+
 `uiap-1.2.15-coherent-keyboard.patch` は `tarosay/arduino_core_ch32` の参照コミット
 `9471a150c9837c9055ef62ef759a1a593eddf1b1` と照合した `UIAP_HID:ch32v@1.2.15`
 の `uiapusb.c/.h` だけを変更します。元ソースとライセンスの出典は

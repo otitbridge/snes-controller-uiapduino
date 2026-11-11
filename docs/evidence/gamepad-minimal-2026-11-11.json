@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "base_commit": "47895a7bec3f4c4ea96ff852c065c7bc2a929173",
+  "scope": "Experimental USB gamepad minimal firmware; software verification only.",
+  "status": {
+    "build": "PASS",
+    "host_tests": "PASS",
+    "asan_ubsan": "PASS",
+    "keyboard_regression": "PASS",
+    "flashed": false,
+    "mac_enumeration": "NOT_TESTED",
+    "iphone_delta": "NOT_TESTED",
+    "ipad_delta": "NOT_TESTED",
+    "sfc_integration": "NOT_IMPLEMENTED"
+  },
+  "target": {
+    "board": "UIAPduino V1.4",
+    "voltage": "5V (existing configuration, not measured in this task)",
+    "core": "UIAP_HID:ch32v@1.2.15",
+    "fqbn": "UIAP_HID:ch32v:CH32V003:pnum=V14,clock=48MHz_HSI,usb=gamepad,xserial=none,opt=oslto,dbg=none,rtlib=none,pwm=default,upload_method=uiapflash"
+  },
+  "usb": {
+    "vid": "1209",
+    "pid": "D004",
+    "identity_scope": "Inherited upstream development identity; no new PID allocation. Identify by product and HID usage too.",
+    "product": "UIAPduino Gamepad Probe",
+    "serial": "GPTEST000 (fixed test string, not a physical device identifier)",
+    "bcd_device": "0100",
+    "usage_page": 1,
+    "usage": 5,
+    "interfaces": 1,
+    "input_endpoint": "81",
+    "packet_bytes": 3,
+    "interval_ms": 10,
+    "report": "signed X, signed Y, 8 button bits; no Report ID",
+    "manual_inputs": {
+      "7_PC5": "Button 1 active LOW",
+      "8_PC6": "X=127 active LOW"
+    },
+    "wiring": "Spare board only; SFC disconnected; switches/jumpers to GND"
+  },
+  "artifacts": {
+    "neutral": {
+      "path": ".local/build/gamepad-neutral/gamepad_probe.ino.bin",
+      "bin_bytes": 2884,
+      "sha256": "4eb0d7ff5e11d92bee98de023b1f5cb8dd220c543d04a59969e20535d1f00148",
+      "cli_flash_bytes": 2724,
+      "static_ram_bytes": 116,
+      "core_variant_compile_inputs": 70,
+      "all_core_variant_inputs_use_isolated_gamepad_core": true,
+      "all_core_variant_inputs_select_gamepad_mode": true
+    },
+    "manual": {
+      "path": ".local/build/gamepad-manual/gamepad_probe.ino.bin",
+      "bin_bytes": 4096,
+      "sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6",
+      "cli_flash_bytes": 3936,
+      "static_ram_bytes": 136,
+      "core_variant_compile_inputs": 70,
+      "all_core_variant_inputs_use_isolated_gamepad_core": true,
+      "all_core_variant_inputs_select_gamepad_mode": true
+    }
+  },
+  "core_manifest": {
+    "base_package": "UIAP_HID:ch32v@1.2.15",
+    "source_commit": "9471a150c9837c9055ef62ef759a1a593eddf1b1",
+    "patches": [
+      {
+        "path": "patches/uiap-1.2.15-gamepad.patch",
+        "sha256": "726e4862cdd4d4d8277e035633a40f22d0cb0a8b10db0f4885369133735cb69a"
+      }
+    ],
+    "unchanged_files": 727,
+    "changed_files": {
+      "boards.txt": {
+        "original_sha256": "8e8498cfb17a3309deae20e1ca63464509e529f9a9a36373dd076b8b98e41cc9",
+        "patched_sha256": "d381d7a04d7ee39134181b78e1e75bf74a72d28dbb80251ecc71fffa5f539566"
+      },
+      "cores/arduino/uiapusb.c": {
+        "original_sha256": "433239df8cb14219d0c633a2265e73d200e3aa4160ab4aee92fcbb683a7ade93",
+        "patched_sha256": "e23e12178b42b02cafa95cbb14698ba5eb9f418d21eeaf5ba9e1fbbe15b19b01"
+      },
+      "cores/arduino/uiapusb.h": {
+        "original_sha256": "1f891b6ebae695a52c1335037be16540a61a24417734f1368665622d7d4bf528",
+        "patched_sha256": "b05200a1c18f962af85029c407ca27c1fea31aa34149f761e08da27e52fefe73"
+      },
+      "cores/arduino/usb_config.h": {
+        "original_sha256": "ddbdd13c53ad3b81aaa75095f88d4230cea667927c566772d3aacdfd4fbc0993",
+        "patched_sha256": "5521253490ea41eaf43d6c8478e6ea42817a349e11475941b6b5b1379000c1a7"
+      }
+    }
+  },
+  "tests": [
+    {
+      "command": "python3 tests/test_gamepad.py",
+      "result": "PASS",
+      "coverage": [
+        "actual descriptors and endpoint/report lengths",
+        "all 65536 int8 X/Y pairs, clamp -128 to -127",
+        "all 256 button masks",
+        "ISR reads after writer statements observe old or new state, never mixed",
+        "hold, partial release, all release",
+        "actual GET_REPORT routing, bounded length, snapshot survives two state publications",
+        "neutral and manual sketches: initial neutral, held switches, release"
+      ]
+    },
+    {
+      "command": "SNES_HOST_SANITIZERS=1 python3 tests/test_gamepad.py",
+      "result": "PASS",
+      "sanitizers": [
+        "AddressSanitizer",
+        "UndefinedBehaviorSanitizer"
+      ]
+    },
+    {
+      "command": "bash tests/run_host_tests.sh",
+      "result": "PASS",
+      "scope": "Existing keyboard report/backend/SFC reader/diagnostic/integrated sketch suite"
+    },
+    {
+      "command": "bash scripts/build_firmware.sh sfc-keyboard",
+      "result": "PASS",
+      "bin_bytes": 5496,
+      "sha256": "43a82eb36c7df4d298dd01f6b25460117fab0207c9206382b5eeaf92379a9079",
+      "matches_previously_hardware_tested_bin": true
+    }
+  ],
+  "source_sha256": {
+    "scripts/build_gamepad.sh": "c3a0a47cd519bc3c40029bf5e9e92cfe297c50e2d6f4329a42064da95395c421",
+    "scripts/prepare_gamepad_core.py": "b36bc2fc1534dc5bb0ccb160680b805c37a17dd93518d0d25ffc85f304074f16",
+    "scripts/prepare_sfc_core.py": "45a31b585b1ed759deaffcd906cd10806101652a86a092087b47d33c9126742d",
+    "patches/uiap-1.2.15-gamepad.patch": "726e4862cdd4d4d8277e035633a40f22d0cb0a8b10db0f4885369133735cb69a",
+    "firmware/gamepad_probe/gamepad_probe.ino": "9c317597494d697484c5ff6ab0fa6061e19d6f5847c0689e114119dfcdc3e11a",
+    "tests/gamepad_core_test.c": "113868ab513f053d8ce645bb72293e87c2dd508cf320a8d4f5c9109c93a49ccd",
+    "tests/gamepad_probe_test.cpp": "5f74afdc3c7e85a20199b0bc2398178207715424b095524a61c9972d5556dcb3",
+    "tests/test_gamepad.py": "728b8bb916fe738d8234f2b350543babaafaca0c9e29546a86c83a532b393dbb",
+    "tests/fakes/uiapusb.h": "3a62c8754ec25aa1387469dfc7bad8ded8a9dc83fb3e5134e639fabf30d0477c"
+  },
+  "limitations": [
+    "Host tests do not verify USB electrical timing or Apple/Delta recognition.",
+    "Output/Feature reports and full class/standard-request conformance are not added; unsupported report requests retain empty-response behavior.",
+    "No switch debounce or short-press delivery guarantee.",
+    "Existing keyboard U04/D09 results do not establish gamepad behavior."
+  ],
+  "publication": {
+    "contains_local_absolute_paths": false,
+    "contains_device_unique_identifiers": false,
+    "binary_artifacts": "Retained under ignored .local/build; not committed."
+  }
+}

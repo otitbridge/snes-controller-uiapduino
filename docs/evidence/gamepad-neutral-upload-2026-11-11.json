@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Neutral firmware upload and macOS USB/HID enumeration plus passive report capture; no manual input or Delta test.",
+  "upload": {
+    "started_at": "2026-11-11T14:37:25.957079+09:00",
+    "finished_at": "2026-11-11T14:37:29.924554+09:00",
+    "command": [
+      ".local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0/uiapflash",
+      "--verbose",
+      "--flash-size",
+      "16384",
+      ".local/build/gamepad-neutral/gamepad_probe.ino.bin"
+    ],
+    "target": {
+      "USB Product Name": "32V003",
+      "idVendor": 4617,
+      "idProduct": 47107,
+      "bcdDevice": 321
+    },
+    "matching_bootloaders": 1,
+    "bin_sha256": "4eb0d7ff5e11d92bee98de023b1f5cb8dd220c543d04a59969e20535d1f00148",
+    "uploader_sha256": "84381d22d24eb49c478a319ec6fb94af1702d718745757cd72d51eb476c29210",
+    "exit_code": 0,
+    "padded_bytes": 2944,
+    "readback_verified": true,
+    "application_started": true,
+    "bootloader_written": false
+  },
+  "bin_bytes": 2884,
+  "usb_enumeration": {
+    "product": "UIAPduino Gamepad Probe",
+    "vid": "1209",
+    "pid": "D004",
+    "bcd_device": "0100",
+    "same_usb_location_as_bootloader": true
+  },
+  "hid_enumeration": {
+    "primary_usage_page": 1,
+    "primary_usage": 5,
+    "classification": "Game Pad",
+    "max_input_report_size": 3,
+    "report_descriptor_hex": "05010905a101093009311581257f75089502810205091901290815002501750195088102c0"
+  },
+  "input_capture": {
+    "command": ".local/bin/read_gamepad_hid 10",
+    "api": "IOHIDManager, non-exclusive input-report callbacks",
+    "requested_duration_seconds": 10,
+    "samples": 1266,
+    "invalid": 0,
+    "non_neutral": 0,
+    "observed_values": {
+      "x": 0,
+      "y": 0,
+      "buttons": 0
+    },
+    "log_sha256": "c249279f5f0eba2ac35e23b4a8ed6ebb16d24fc9d1ee5068bfecf7b8ab7cade3",
+    "reader_source": "scripts/read_gamepad_hid.c",
+    "reader_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0",
+    "compile_command": "clang -std=c11 -Wall -Wextra -Werror scripts/read_gamepad_hid.c -framework IOKit -framework CoreFoundation -o .local/bin/read_gamepad_hid"
+  },
+  "diagnostic_notes": [
+    "Initial connection was normal keyboard mode; user re-entered bootloader and upload succeeded.",
+    "First sandboxed IOHIDManagerOpen returned 0xe00002e2; read succeeded under approved direct host access.",
+    "ioreg plist serialization of IOHIDDevice failed; text output and matching IOHIDManager device confirmed Game Pad usage."
+  ],
+  "current_device_firmware": "gamepad-neutral",
+  "remaining": [
+    "manual firmware upload and GPIO button/axis hold/release tests",
+    "iPhone and iPad Delta discovery and assignment",
+    "SFC serial input integration"
+  ],
+  "limitations": [
+    "No claim of macOS GameController.framework, browser Gamepad API or Delta recognition.",
+    "Callbacks are OS-delivered reports, not a USB wire capture.",
+    "neutral firmware does not sample GPIO; connected controller or switch wiring is not validated."
+  ],
+  "publication": {
+    "local_absolute_paths": false,
+    "device_unique_identifiers": false,
+    "usb_location": "Comparison result only; actual location omitted.",
+    "raw_logs": "Ignored .local/logs only; no upload stdout/stderr containing hardware location copied."
+  }
+}

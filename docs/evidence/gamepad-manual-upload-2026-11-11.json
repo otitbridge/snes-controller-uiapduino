@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Manual firmware upload and macOS Game Pad report reception. No instructed GPIO operation trial yet.",
+  "upload": {
+    "started_at": "2026-11-11T14:44:12.338077+09:00",
+    "finished_at": "2026-11-11T14:44:17.593996+09:00",
+    "command": [
+      ".local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0/uiapflash",
+      "--verbose",
+      "--flash-size",
+      "16384",
+      ".local/build/gamepad-manual/gamepad_probe.ino.bin"
+    ],
+    "target": {
+      "USB Product Name": "32V003",
+      "idVendor": 4617,
+      "idProduct": 47107,
+      "bcdDevice": 321
+    },
+    "matching_bootloaders": 1,
+    "bin_sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6",
+    "uploader_sha256": "84381d22d24eb49c478a319ec6fb94af1702d718745757cd72d51eb476c29210",
+    "exit_code": 0,
+    "padded_bytes": 4096,
+    "readback_verified": true,
+    "application_started": true,
+    "bootloader_written": false
+  },
+  "bin_bytes": 4096,
+  "usb_enumeration": {
+    "devices": [
+      {
+        "USB Product Name": "UIAPduino Gamepad Probe",
+        "idVendor": 4617,
+        "idProduct": 53252,
+        "bcdDevice": 256
+      }
+    ],
+    "same_usb_location_as_bootloader": true
+  },
+  "hid_capture": {
+    "command": ".local/bin/read_gamepad_hid 5",
+    "api": "Non-exclusive IOHIDManager input callbacks",
+    "usage_page": 1,
+    "usage": 5,
+    "requested_seconds": 5,
+    "samples": 631,
+    "invalid": 0,
+    "observed_states": [
+      {
+        "x": 0,
+        "y": 0,
+        "buttons": 0
+      }
+    ],
+    "log_sha256": "d477a529615728910e617b1e5590020b2efd2aaf48ae46e95c1bae780e22369d",
+    "reader_source_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0"
+  },
+  "current_device_firmware": "gamepad-manual",
+  "input_mapping": {
+    "7_PC5_to_GND": "Button 1",
+    "8_PC6_to_GND": "X positive (127)"
+  },
+  "not_tested": [
+    "physical switch/jumper press, hold, release and partial release",
+    "iPhone/iPad/Delta recognition",
+    "SFC serial integration"
+  ],
+  "publication": {
+    "local_absolute_paths": false,
+    "device_unique_identifiers": false,
+    "raw_upload_log": "Stored only under ignored .local/logs; hardware location omitted from this public record."
+  }
+}

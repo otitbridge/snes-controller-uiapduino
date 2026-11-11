@@ -1,0 +1,199 @@
+--- a/boards.txt
++++ b/boards.txt
+@@ -67,6 +67,8 @@
+ # USB (default: WebHID Only — no flag needed, see usb_config.h)
+ CH32V003.menu.usb.webhid=WebHID Only
+ CH32V003.menu.usb.webhid.build.flags.usb=-DUIAP_WEBHID_ONLY
++CH32V003.menu.usb.gamepad=Gamepad Probe (experimental)
++CH32V003.menu.usb.gamepad.build.flags.usb=-DUIAP_GAMEPAD_HID
+ CH32V003.menu.usb.kbd=Keyboard+Mouse
+ CH32V003.menu.usb.kbd.build.flags.usb=-DUIAP_COMPOSITE_HID
+ CH32V003.menu.usb.kbdweb=Keyboard+Mouse+WebHID
+--- a/cores/arduino/uiapusb.c
++++ b/cores/arduino/uiapusb.c
+@@ -80,7 +80,61 @@
+ }
+ 
+ // ============================================================
+-#ifdef UIAP_COMPOSITE_HID
++#ifdef UIAP_GAMEPAD_HID
++/* BEGIN PROJECT GAMEPAD: main is the sole writer, USB ISR is the reader. */
++static volatile uint8_t gamepad_reports[2][3];
++static volatile uint8_t gamepad_active;
++static uint8_t gamepad_control_snapshot[3];
++
++void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons)
++{
++    const uint8_t next = gamepad_active ^ 1u;
++    gamepad_reports[next][0] = (uint8_t)(x == -128 ? -127 : x);
++    gamepad_reports[next][1] = (uint8_t)(y == -128 ? -127 : y);
++    gamepad_reports[next][2] = buttons;
++    __asm__ volatile("" ::: "memory");
++    gamepad_active = next;
++}
++
++void usb_handle_user_in_request(struct usb_endpoint *e, uint8_t *scratchpad,
++                               int endp, uint32_t sendtok,
++                               struct rv003usb_internal *ist)
++{
++    (void)e; (void)scratchpad; (void)ist;
++    if (endp == 1) {
++        const uint8_t active = gamepad_active;
++        __asm__ volatile("" ::: "memory");
++        usb_send_data((const uint8_t *)gamepad_reports[active], 3, 0, sendtok);
++    } else {
++        usb_send_empty(sendtok);
++    }
++}
++
++void usb_handle_hid_get_report_start(struct usb_endpoint *e, int reqLen,
++                                    uint32_t wvi)
++{
++    e->opaque = 0;
++    e->max_len = 0;
++    // Interface 0, Input report, no Report ID. Snapshot survives later setters.
++    if (wvi == 0x00000100 && reqLen > 0) {
++        const uint8_t active = gamepad_active;
++        __asm__ volatile("" ::: "memory");
++        gamepad_control_snapshot[0] = gamepad_reports[active][0];
++        gamepad_control_snapshot[1] = gamepad_reports[active][1];
++        gamepad_control_snapshot[2] = gamepad_reports[active][2];
++        e->opaque = gamepad_control_snapshot;
++        e->max_len = reqLen < 3 ? reqLen : 3;
++    }
++}
++
++void usb_handle_hid_set_report_start(struct usb_endpoint *e, int reqLen,
++                                    uint32_t wvi)
++{
++    // No Output/Feature reports. Retain upstream empty-response behavior.
++    (void)e; (void)reqLen; (void)wvi;
++}
++/* END PROJECT GAMEPAD */
++#elif defined(UIAP_COMPOSITE_HID)
+ // ============================================================
+ // KBD+Mouse report buffers (written from main, read from USB ISR)
+ // ============================================================
+--- a/cores/arduino/uiapusb.h
++++ b/cores/arduino/uiapusb.h
+@@ -11,7 +11,11 @@
+ void uiap_core_begin(void);
+ void uiapusb_begin(void);
+ 
+-#ifdef UIAP_COMPOSITE_HID
++#ifdef UIAP_GAMEPAD_HID
++/* Main-loop only; publishes a complete latest state, not a transfer ACK.
++ * X/Y: -127..127 (-128 is clamped); bit 0 = button 1, bit 7 = button 8. */
++void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons);
++#elif defined(UIAP_COMPOSITE_HID)
+ /* KBD+Mouse モード: レポートセッター */
+ void uiapkbd_mouse_set(uint8_t buttons, int8_t x, int8_t y, int8_t wheel);
+ void uiapkbd_keyboard_set(uint8_t modifier,
+--- a/cores/arduino/usb_config.h
++++ b/cores/arduino/usb_config.h
+@@ -1,7 +1,104 @@
+ #ifndef _USB_CONFIG_H
+ #define _USB_CONFIG_H
+ 
+-#if defined(UIAP_WEBHID_ONLY) \
++#if defined(UIAP_GAMEPAD_HID)
++// Project experiment: one non-boot Game Pad interface, no keyboard/mouse.
++#if defined(UIAP_COMPOSITE_HID) || defined(UIAP_WEBHID_ONLY) || defined(UIAP_WEBHID) || defined(UIAP_NO_USB) || defined(UIAP_USB_TERMINAL)
++#error "Gamepad must be the only USB mode."
++#endif
++#define ENDPOINTS 2
++#define USB_PORT D
++#define USB_PIN_DP 3
++#define USB_PIN_DM 4
++#define RV003USB_DEBUG_TIMING      0
++#define RV003USB_OPTIMIZE_FLASH    1
++#define RV003USB_EVENT_DEBUGGING   0
++#define RV003USB_HANDLE_IN_REQUEST 1
++#define RV003USB_OTHER_CONTROL     0
++#define RV003USB_HANDLE_USER_DATA  0
++#define RV003USB_HID_FEATURES      1
++#define RV003USB_USB_TERMINAL      0
++// No Feature reports are advertised; enter the existing bootloader via RESET.
++#define RV003USB_USE_REBOOT_FEATURE_REPORT 0
++#define RV003_ADD_EXTI_MASK 0xE7
++#define RV003_ADD_EXTI_HANDLER \
++    sw ra, 56(sp); sw t0, 60(sp); sw t1, 64(sp); sw t2, 68(sp); \
++    call rv003usb_exti_dispatch; \
++    lw t2, 68(sp); lw t1, 64(sp); lw t0, 60(sp); lw ra, 56(sp);
++
++#ifndef __ASSEMBLER__
++#ifdef INSTANCE_DESCRIPTORS
++static const uint8_t device_descriptor[] = {
++    18, 1, 0x10, 0x01, 0, 0, 0, 8,
++    // Retain upstream development identity; not a new assigned product ID.
++    0x09, 0x12, 0x04, 0xd0, 0x00, 0x01, 1, 2, 3, 1,
++};
++static const uint8_t gamepad_hid_desc[] = {
++    0x05, 0x01,        // Usage Page: Generic Desktop
++    0x09, 0x05,        // Usage: Game Pad
++    0xa1, 0x01,        // Application collection (not Physical)
++    0x09, 0x30,        // X
++    0x09, 0x31,        // Y
++    0x15, 0x81,        // Logical minimum -127
++    0x25, 0x7f,        // Logical maximum 127
++    0x75, 0x08,        // 8 bits per axis
++    0x95, 0x02,        // 2 axes
++    0x81, 0x02,        // Input: Data, Variable, Absolute
++    0x05, 0x09,        // Usage Page: Button
++    0x19, 0x01,        // Button 1
++    0x29, 0x08,        // through Button 8
++    0x15, 0x00,
++    0x25, 0x01,
++    0x75, 0x01,        // 1 bit per button
++    0x95, 0x08,
++    0x81, 0x02,
++    0xc0,
++};
++static const uint8_t config_descriptor[] = {
++    9, 2, 34, 0, 1, 1, 0, 0x80, 0x64,
++    9, 4, 0, 0, 1, 3, 0, 0, 0, // interface 0: HID, no boot protocol
++    9, 0x21, 0x11, 0x01, 0, 1, 0x22, sizeof(gamepad_hid_desc), 0,
++    7, 5, 0x81, 3, 3, 0, 10,    // EP1 IN, 3 bytes, low-speed 10 ms
++};
++#define STR_MANUFACTURER u"UIAP"
++#define STR_PRODUCT      u"UIAPduino Gamepad Probe"
++#define STR_SERIAL       u"GPTEST000"
++struct usb_string_descriptor_struct {
++    uint8_t bLength;
++    uint8_t bDescriptorType;
++    uint16_t wString[];
++};
++const static struct usb_string_descriptor_struct string0 __attribute__((section(".rodata"))) = {
++    4, 3, {0x0409}
++};
++const static struct usb_string_descriptor_struct string1 __attribute__((section(".rodata"))) = {
++    sizeof(STR_MANUFACTURER), 3, STR_MANUFACTURER
++};
++const static struct usb_string_descriptor_struct string2 __attribute__((section(".rodata"))) = {
++    sizeof(STR_PRODUCT), 3, STR_PRODUCT
++};
++const static struct usb_string_descriptor_struct string3 __attribute__((section(".rodata"))) = {
++    sizeof(STR_SERIAL), 3, STR_SERIAL
++};
++const static struct descriptor_list_struct {
++    uint32_t lIndexValue;
++    const uint8_t *addr;
++    uint8_t length;
++} descriptor_list[] = {
++    {0x00000100, device_descriptor, sizeof(device_descriptor)},
++    {0x00000200, config_descriptor, sizeof(config_descriptor)},
++    {0x00002100, config_descriptor + 18, 9},
++    {0x00002200, gamepad_hid_desc, sizeof(gamepad_hid_desc)},
++    {0x00000300, (const uint8_t *)&string0, 4},
++    {0x04090301, (const uint8_t *)&string1, sizeof(STR_MANUFACTURER)},
++    {0x04090302, (const uint8_t *)&string2, sizeof(STR_PRODUCT)},
++    {0x04090303, (const uint8_t *)&string3, sizeof(STR_SERIAL)},
++};
++#define DESCRIPTOR_LIST_ENTRIES (sizeof(descriptor_list) / sizeof(descriptor_list[0]))
++#endif // INSTANCE_DESCRIPTORS
++#endif // __ASSEMBLER__
++
++#elif defined(UIAP_WEBHID_ONLY) \
+  || (!defined(UIAP_COMPOSITE_HID) && !defined(UIAP_NO_USB) && !defined(UIAP_USB_TERMINAL))
+ // ============================================================
+ // WebHID-only configuration (EP1 IN, no KBD/Mouse)  ← DEFAULT

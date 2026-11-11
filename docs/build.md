@@ -144,3 +144,9 @@ clang -std=c11 -Wall -Wextra -Werror scripts/read_keyboard_hid.c -framework IOKi
 能動的なGET_REPORT(Input)取得は `python3 scripts/read_keyboard_control.py 600` です。通常版のキーボード状態をcontrol要求で読む方法で、受動的なInterrupt IN記録とは区別してください。
 
 旧モードのサイズ、照合過程、診断用traceの詳細は [ビルドの開発記録](development/build-history.md) に保存しています。
+
+## ゲームパッドの実験版
+
+`feature/usb-gamepad` では、別スケッチ・別コアコピーで最小ゲームパッドをビルドできます。
+MacでのHID認識と手動版のボタン1・右方向の単独操作まで確認済みですが、同時入力・Deltaは未確認で通常使用向けではありません。ビルド引数、予備基板での入力配線、検証範囲は
+[ゲームパッドの開発資料](development/gamepad.md) を参照してください。
