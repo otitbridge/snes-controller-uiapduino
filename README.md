@@ -10,7 +10,7 @@ UIAPduino V1.4では、接続するコントローラーに合わせてUSBゲー
 | コントローラー | USB機器名 | 実機で確認したこと |
 | --- | --- | --- |
 | SNES | `SNES Switch Wired` | iPhoneのDeltaでプレイヤー1に選択し、ゲーム内で十字キーとA・Bを確認。[SNES版の手順](docs/development/gamepad-powera.md) |
-| N64 | `N64 Switch Wired` | Macで14ボタン、スティックの傾き、N64側の抜き差し後の復帰を確認。iPhoneでの検証は次の工程。[N64版の配線と手順](docs/development/n64-joybus.md) |
+| N64 | `N64 Switch Wired` | Macで14ボタン、スティックの傾き、N64側の抜き差し後の復帰を確認。iPhoneのDeltaでプレイヤー1に選択し、N64標準割り当てで『スマブラ』の操作を確認。[N64版の配線と手順](docs/development/n64-joybus.md) |
 
 以下はキーボード版の手順です。
 
