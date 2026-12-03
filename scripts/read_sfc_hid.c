@@ -29,10 +29,17 @@ static void input_report(void* context, IOReturn result, void* sender,
     (void)context; (void)sender;
 #ifdef UIAP_N64_PROBE
     if (!result && type == kIOHIDReportTypeInput && !report_id && length == 8 &&
-        report[0] >= 0xd4 && report[0] <= 0xd6 && report[2] < 96) {
+        report[0] == 0xdc && report[2] < 96 && report[3] <= 1) {
         ++samples;
-        printf("timing %u %u %u %02x%02x%02x%02x%02x\n", report[1], report[2],
-               report[0] - 0xd4, report[3], report[4], report[5], report[6], report[7]);
+        printf("marker %u %u %u\n", report[1], report[2], report[3]);
+        return;
+    }
+    if (!result && type == kIOHIDReportTypeInput && !report_id && length == 8 &&
+        ((report[0] >= 0xd4 && report[0] <= 0xd6) || (report[0] >= 0xd8 && report[0] <= 0xda)) && report[2] < 96) {
+        ++samples;
+        const int phase = report[0] >= 0xd8;
+        printf("%s %u %u %u %02x%02x%02x%02x%02x\n", phase ? "phase" : "timing", report[1], report[2],
+               report[0] - (phase ? 0xd8 : 0xd4), report[3], report[4], report[5], report[6], report[7]);
         return;
     }
     if (result || type != kIOHIDReportTypeInput || report_id || length != 8 ||

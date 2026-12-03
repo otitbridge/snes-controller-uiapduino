@@ -16,12 +16,13 @@ case "$snes_mode" in
   neutral) snes_test_input=0 ;;
   manual) snes_test_input=1 ;;
   n64-probe) snes_test_input=0; snes_usb=kbdweb; snes_sketch=n64_probe ;;
+  n64-probe-phase) snes_test_input=0; snes_usb=kbdweb; snes_sketch=n64_probe; snes_trace_flags=' -DN64_CAPTURE_TIMING=1 -DN64_PHASE_COMPARE=1' ;;
   n64-probe-timing) snes_test_input=0; snes_usb=kbdweb; snes_sketch=n64_probe; snes_trace_flags=' -DN64_CAPTURE_TIMING=1' ;;
   n64-probe-compare) snes_test_input=0; snes_usb=kbdweb; snes_sketch=n64_probe; snes_trace_flags=' -DN64_CAPTURE_COMPARISON=1' ;;
   sfc-diagnostic) snes_test_input=0; snes_diagnostic=1; snes_usb=kbdweb ;;
   sfc-keyboard) snes_test_input=0; snes_keyboard=1 ;;
   sfc-keyboard-trace) snes_test_input=0; snes_keyboard=1; snes_trace_flags=' -DUIAP_SNES_USB_TRACE=1' ;;
-  *) printf 'Usage: bash scripts/build_firmware.sh [neutral|manual|n64-probe|n64-probe-compare|n64-probe-timing|sfc-diagnostic|sfc-keyboard|sfc-keyboard-trace]\n' >&2; exit 2 ;;
+  *) printf 'Usage: bash scripts/build_firmware.sh [neutral|manual|n64-probe|n64-probe-compare|n64-probe-timing|n64-probe-phase|sfc-diagnostic|sfc-keyboard|sfc-keyboard-trace]\n' >&2; exit 2 ;;
 esac
 
 snes_cli=.local/bin/arduino-cli
