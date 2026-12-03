@@ -60,6 +60,8 @@ GameControllerProbeで1台とAの反応を確認した同じ接続でSafariの�
 
 この測定をもとに、プロジェクトのN64画面は接続イベントを待たずに `navigator.getGamepads()` を繰り返し読む。軸0・1を3Dスティックに、軸2・3の各方向をCボタンに対応させる。ブラウザでのY軸は下が正。上の数値は公開デモで観測した値。[N64入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/n64/)・[標準ゲームパッドの対応表](https://www.w3.org/TR/gamepad/#remapping)
 
+公開後、操作者が同じiPhoneのSafariでプロジェクトのN64入力テストを開き、実機の操作が画面に反映されることを確認した。公開画面の14入力それぞれの点灯・解放と、スティックXの `0.55 → 0.92 → 0.00` の表示は、MacのWebKitとChromeで模擬入力を使って照合した。
+
 ### iPhoneで再確認するときの手順
 
 1. N64を挿し、全ボタン解放・スティック中央で、予備V1.4のUSBをMacからiPhoneへ移す。RESETは押さずにGameControllerProbeを前面にし、検出台数、機器名、左・右スティックの有無を記録する。
