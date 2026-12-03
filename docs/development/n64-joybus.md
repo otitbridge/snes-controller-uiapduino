@@ -50,6 +50,16 @@ MacでA・B・Z・START・L・R、十字4方向、C4方向の全14種類を受�
 | 十字キーの上・下・右・左 | `Direction Pad` のYが+1・−1、Xが+1・−1 |
 | Cボタンの上・下・右・左 | `Right Thumbstick` のYが+1・−1、Xが+1・−1。押下中の直交軸は約±0.004 |
 
+### iPhoneのSafariでのGamepad API確認
+
+GameControllerProbeで1台とAの反応を確認した同じ接続でSafariの公開デモを比較した。最初の画面はAを押しても待機表示のままで、USBを挿し直しても同じだった。画面の更新ごとに入力を読むデモでは `N64 Switch Wired Extended Gamepad`（`mapping: standard`）が表示された。[待機表示だった画面](https://luser.github.io/gamepadtest/)・[入力が表示されたデモ](https://beej.us/blog/data/javascript-gamepad/gpcon/)
+
+- 青いAを押したとき、ボタン番号0が1になった。
+- 3Dスティックの左Xは中央0、浅く右0.55、右いっぱい0.92、解放後0だった。
+- 黄色いC下だけを押すと右スティックの点が下へ動き、離すと中央に戻った。
+
+この測定をもとに、プロジェクトのN64画面は接続イベントを待たずに `navigator.getGamepads()` を繰り返し読む。軸0・1を3Dスティックに、軸2・3の各方向をCボタンに対応させる。ブラウザでのY軸は下が正。上の数値は公開デモで観測した値。[N64入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/n64/)・[標準ゲームパッドの対応表](https://www.w3.org/TR/gamepad/#remapping)
+
 ### iPhoneで再確認するときの手順
 
 1. N64を挿し、全ボタン解放・スティック中央で、予備V1.4のUSBをMacからiPhoneへ移す。RESETは押さずにGameControllerProbeを前面にし、検出台数、機器名、左・右スティックの有無を記録する。

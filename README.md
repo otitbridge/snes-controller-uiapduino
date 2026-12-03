@@ -9,6 +9,10 @@ UIAPduino V1.4を使って、純正のSNES（スーパーファミコン／SFC�
 
 ゲームパッド版のBINは公開準備中です。現在はmacOSでソースからビルドできます。[ビルド・書き込み・Delta設定](docs/getting-started.md)
 
+## N64の入力をブラウザで確認する
+
+ゲームパッド版を接続したiPhoneのSafariでテスト画面を開き、青いAボタンを押して離します。N64の図でボタンの押下と解放を、3Dスティックの位置とX・Yの数値で傾きを確認できます。[N64入力テストを開く](https://otitbridge.github.io/snes-controller-uiapduino/n64/)
+
 ## 実機で確認したこと
 
 - **SNES／SFC**では、Macで12入力すべての押下と解放を確認しました。iPhoneのDeltaでは、GBAタイトルで十字キーとA・Bが動作しました。SNESタイトルでのX・Y・L・R・SELECT・STARTの確認は保留です。[SNES版の検証記録](docs/development/gamepad-powera.md)

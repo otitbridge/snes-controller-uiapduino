@@ -8,6 +8,7 @@
 | 配線、書き込み、iPhoneのDelta設定 | [導入手順](getting-started.md) |
 | macOSでのビルド | [ビルド詳細](build.md) |
 | 配布予定のBINとハッシュ | [ゲームパッド版の配布対象](../releases/README.md#ゲームパッド版の配布対象) |
+| SafariでN64の入力を確認 | [N64入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/n64/) |
 | 実機で確認した入力とゲーム操作 | [SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md) |
 
 ## 旧版のSNES USBキーボード
@@ -41,10 +42,12 @@
 
 利用者は[配布版の手順](../releases/v1.0.0/README.md)、更新する開発者は[リリース作成手順](../releases/README.md)を参照してください。ローカルのビルド成果物全体をGitへ追加する運用にはしていません。
 
-## キーボード入力確認画面の公開方法
+## 入力確認画面の公開方法
 
-GitHub Pagesには [12ボタン用の試験画面](../tests/sfc_keyboard_probe.html) だけを `index.html` として公開します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
+GitHub Pagesのルートには[旧SNESキーボード用の画面](../tests/sfc_keyboard_probe.html)、`/n64/` には[USBゲームパッド用のN64画面](../_site/n64/index.html)を配置します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
 
-[公開ワークフロー](../.github/workflows/pages.yml) は、`main`で試験画面またはワークフローが更新されたときと、手動実行時に配信します。リポジトリのSettings → Pages → Build and deployment → Sourceは「GitHub Actions」を使用します。[GitHub公式の設定手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) を参照してください。
+[公開ワークフロー](../.github/workflows/pages.yml) は `_site/` 全体を配信します。旧キーボード画面またはワークフローを `main` で更新すると自動で配信されます。N64画面だけを更新した場合は、変更を `main` に反映した後、GitHubの「Actions → Publish keyboard probe → Run workflow」で `main` を選んで公開してください。リポジトリのSettings → Pages → Build and deployment → Sourceは「GitHub Actions」を使用します。[GitHub公式の設定手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) を参照してください。
 
-公開版は入力イベントを送信せず、ページ内に保持します。JSONLのダウンロードには試験開始日時・ブラウザ情報・入力イベントを含みます。Pythonのローカル記録サーバーで開いたときだけ、同じMacの `/events` へ自動保存します。直接HTMLファイルを開く場合もブラウザ内での記録とダウンロードを利用できます。
+N64画面はページを前面にしている間、Gamepad APIからボタンと軸を読み取ります。押下と解放を観測した入力の件数はページ内に保持します。
+
+旧キーボード画面の公開版も入力イベントをページ内に保持します。JSONLのダウンロードには試験開始日時・ブラウザ情報・入力イベントを含みます。Pythonのローカル記録サーバーで開いたときだけ、同じMacの `/events` へ自動保存します。直接HTMLファイルを開く場合もブラウザ内での記録とダウンロードを利用できます。

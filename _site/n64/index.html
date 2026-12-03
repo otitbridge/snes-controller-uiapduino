@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N64 入力テスト | UIAPduino</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #192e33; background: #f3f6f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 44rem); margin: 0 auto; padding: clamp(16px, 4vw, 32px); }
+header, .readouts, summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.04em; }
+#status { flex-shrink: 0; padding: .25em .8em; border: 1px solid #b4c4c3; border-radius: 2em; font-size: .85rem; }
+#status[data-connected="true"] { background: #d1f2de; border-color: #75af93; color: #14513c; }
+#message { margin: .5rem 0 1rem; color: #475d60; overflow-wrap: anywhere; }
+.panel { overflow: hidden; border: 1px solid #b6c5c4; border-radius: 16px; background: white; }
+.stage { background-color: #26393d; background-image: radial-gradient(#40565a 1px, transparent 1px); background-size: 14px 14px; }
+.pad { position: relative; aspect-ratio: 720 / 416; margin: auto; container-type: inline-size; }
+.pad canvas { display: block; width: 100%; height: 100%; }
+.part { position: absolute; left: calc(var(--x) * 100% / 720); top: calc(var(--y) * 100% / 416); transform: translate(-50%, -50%); }
+.key { display: grid; place-items: center; border-radius: 50%; width: 5.6%; aspect-ratio: 1;
+  color: #fff; font: 700 clamp(9px, 2.8cqw, 20px)/1 system-ui, sans-serif; background: var(--cap, #344449);
+  box-shadow: inset 0 1px 0 #ffffff65, inset 0 -2px 0 #0005, 0 1px 3px #0009; }
+.key.held { outline: 3px solid #063f36; box-shadow: 0 0 0 6px #73ffcd; background: #055446; color: #fff; }
+.shoulder { width: 14%; height: 7%; border-radius: 45% 45% 35% 35%; aspect-ratio: auto; }
+.dpad { width: 12.8%; aspect-ratio: 1; background: #263136;
+  clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%); }
+.direction { width: 4.1%; border-radius: 10%; font-size: clamp(8px, 2.1cqw, 15px); }
+.c { width: 4.9%; color: #483413; --cap: #f9c857; font-size: clamp(8px, 2.1cqw, 15px); }
+.a { --cap: #2457b2; } .b { --cap: #217452; } .start { width: 4.8%; --cap: #bd3e3e; }
+.label { font-size: clamp(8px, 2.2cqw, 14px); font-weight: 700; color: #35484d; }
+.rear { width: 7.5%; height: 7.5%; aspect-ratio: auto; border-radius: 8px; }
+.rear-label { color: #ebf3f2; }
+.stick { width: 16%; aspect-ratio: 1; background: #67767a; border: 3px solid #89979a;
+  clip-path: polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); }
+.stick::before, .stick::after { content: ""; position: absolute; background: #bccbc966; }
+.stick::before { left: 50%; height: 100%; width: 1px; } .stick::after { top: 50%; width: 100%; height: 1px; }
+#stick-cap { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 38%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #dce1df 0 3px, #bdc8c6 4px 5px);
+  border: 1px solid #46575c; box-shadow: 1px 3px 3px #24323688; }
+.readouts { align-items: flex-start; padding: .9rem 1rem; }
+.readouts small { display: block; color: #4b6061; margin-bottom: .25em; }
+#held { font-weight: 700; overflow-wrap: anywhere; }
+.axes { flex-shrink: 0; }
+.numbers { display: flex; gap: .8em; font: 600 .94rem/1.6 ui-monospace, monospace; }
+details { margin: .8rem 0; padding: .6rem 1rem; background: #fff; border: 1px solid #c6d2cf; border-radius: 12px; }
+summary { cursor: pointer; padding: .2rem 0; font-weight: 600; }
+summary::after { content: "▾"; } details[open] summary::after { content: "▴"; }
+#count { margin-left: auto; font-variant-numeric: tabular-nums; }
+#remaining { font-size: .9rem; }
+button { background: #fff; border: 1px solid #889d9c; border-radius: 6px; font: inherit; padding: .35em .75em; cursor: pointer; }
+footer { margin-top: 1.1rem; font-size: .85rem; } a { color: #225955; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>N64 入力テスト</h1><span id="status" role="status">接続待ち</span></header>
+  <p id="message">N64をUSB接続し、物理Aボタンを押して離してください。</p>
+  <noscript>入力を表示するにはJavaScriptを有効にしてください。</noscript>
+  <div class="panel">
+    <div class="stage" aria-hidden="true">
+      <div class="pad">
+        <canvas id="shell" width="1440" height="832"></canvas>
+        <span class="part key shoulder" style="--x:168;--y:53" data-button="4" data-name="L">L</span>
+        <span class="part key shoulder" style="--x:552;--y:53" data-button="5" data-name="R">R</span>
+        <span class="part dpad" style="--x:164;--y:151"></span>
+        <span class="part key direction" style="--x:164;--y:121" data-button="12" data-name="十字↑">▲</span>
+        <span class="part key direction" style="--x:164;--y:181" data-button="13" data-name="十字↓">▼</span>
+        <span class="part key direction" style="--x:134;--y:151" data-button="14" data-name="十字←">◀</span>
+        <span class="part key direction" style="--x:194;--y:151" data-button="15" data-name="十字→">▶</span>
+        <span class="part key start" style="--x:360;--y:132" data-button="9" data-name="START"></span>
+        <span class="part label" style="--x:360;--y:163">START</span>
+        <span class="part stick" style="--x:360;--y:245"><span id="stick-cap"></span></span>
+        <span class="part key rear" style="--x:226;--y:316" data-button="6" data-name="Z">Z</span>
+        <span class="part label rear-label" style="--x:226;--y:350">背面</span>
+        <span class="part key b" style="--x:463;--y:155" data-button="1" data-name="B">B</span>
+        <span class="part key a" style="--x:495;--y:196" data-button="0" data-name="A">A</span>
+        <span class="part label" style="--x:556;--y:128">C</span>
+        <span class="part key c" style="--x:556;--y:94" data-axis="3" data-sign="-1" data-name="C↑">▲</span>
+        <span class="part key c" style="--x:556;--y:162" data-axis="3" data-sign="1" data-name="C↓">▼</span>
+        <span class="part key c" style="--x:522;--y:128" data-axis="2" data-sign="-1" data-name="C←">◀</span>
+        <span class="part key c" style="--x:590;--y:128" data-axis="2" data-sign="1" data-name="C→">▶</span>
+      </div>
+    </div>
+    <div class="readouts">
+      <div><small>押下中</small><span id="held">—</span></div>
+      <div class="axes"><small>3Dスティック</small><div class="numbers"><span>X <b id="axis-x">—</b></span><span>Y <b id="axis-y">—</b></span></div></div>
+    </div>
+  </div>
+  <details>
+    <summary>押して離した入力 <span id="count">0 / 14</span></summary>
+    <p id="remaining"></p>
+    <button id="reset" type="button">確認をリセット</button>
+  </details>
+  <footer><a href="https://github.com/otitbridge/snes-controller-uiapduino/blob/main/docs/development/n64-joybus.md">N64版の配線と入力対応</a></footer>
+</main>
+<script>
+'use strict';
+
+// Static front view. The rear Z trigger is shown separately beside the middle grip.
+const ctx = document.querySelector('#shell').getContext('2d');
+if (ctx) {
+  ctx.scale(2, 2);
+  const body = new Path2D('M 63 118 C 67 76 102 46 150 45 C 203 41 234 54 275 69 C 320 80 400 80 445 69 C 486 54 517 41 570 45 C 618 46 653 76 657 118 C 665 161 678 264 670 310 Q 665 355 646 360 Q 626 366 600 330 L 549 260 Q 522 219 485 230 Q 431 236 417 289 L 402 364 Q 395 400 360 400 Q 325 400 318 364 L 303 289 Q 289 236 235 230 Q 198 219 171 260 L 120 330 Q 94 366 74 360 Q 55 355 50 310 C 42 264 55 161 63 118 Z');
+  const finish = ctx.createLinearGradient(0, 45, 0, 400);
+  finish.addColorStop(0, '#e1e5e2');
+  finish.addColorStop(0.65, '#bcc6c5');
+  finish.addColorStop(1, '#a5b1b1');
+  ctx.fillStyle = finish;
+  ctx.strokeStyle = '#839293';
+  ctx.lineWidth = 4;
+  ctx.fill(body);
+  ctx.stroke(body);
+}
+
+const statusText = document.querySelector('#status');
+const message = document.querySelector('#message');
+const heldText = document.querySelector('#held');
+const stickCap = document.querySelector('#stick-cap');
+const axisX = document.querySelector('#axis-x');
+const axisY = document.querySelector('#axis-y');
+const count = document.querySelector('#count');
+const remaining = document.querySelector('#remaining');
+const controls = [...document.querySelectorAll('.key')];
+const held = new Set();
+const checked = new Set();
+let source = '';
+
+function write(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function showProgress() {
+  const missing = controls.map(key => key.dataset.name).filter(name => !checked.has(name));
+  write(count, checked.size + ' / ' + controls.length);
+  write(remaining, missing.length ? '未確認　' + missing.join('・') : '全14入力の押下と解放を確認しました。');
+}
+
+function setStick(x, y) {
+  if (axisX.textContent !== x.toFixed(2)) {
+    stickCap.style.left = (50 + 27 * x) + '%';
+    write(axisX, x.toFixed(2));
+  }
+  if (axisY.textContent !== y.toFixed(2)) {
+    stickCap.style.top = (50 + 27 * y) + '%';
+    write(axisY, y.toFixed(2));
+  }
+}
+
+function clearLiveInput() {
+  held.clear();
+  for (const key of controls) key.classList.remove('held');
+  setStick(0, 0);
+  write(axisX, '—');
+  write(axisY, '—');
+  write(heldText, '—');
+}
+
+function unavailable(label, detail) {
+  if (statusText.dataset.connected === 'true') {
+    clearLiveInput();
+    statusText.dataset.connected = 'false';
+  }
+  write(statusText, label);
+  write(message, detail);
+}
+
+function render(pad) {
+  const id = pad.index + '/' + pad.id;
+  if (source !== id) {
+    clearLiveInput();
+    checked.clear();
+    showProgress();
+    source = id;
+  }
+  if (statusText.dataset.connected !== 'true') {
+    statusText.dataset.connected = 'true';
+  }
+  write(statusText, '入力受付中');
+  write(message, pad.id || '標準ゲームパッド');
+
+  let completed = false;
+  for (const key of controls) {
+    const {name, button, axis, sign} = key.dataset;
+    // C buttons are digital directions on the right stick. Ignore center noise.
+    const down = axis === undefined ? pad.buttons[button].pressed : pad.axes[axis] * Number(sign) > 0.5;
+    if (down === held.has(name)) continue;
+    key.classList.toggle('held', down);
+    if (down) {
+      held.add(name);
+    } else {
+      held.delete(name);
+      checked.add(name);
+      completed = true;
+    }
+  }
+  if (completed) showProgress();
+  write(heldText, held.size ? [...held].join(' ＋ ') : '全解放');
+  setStick(pad.axes[0], pad.axes[1]);
+}
+
+function poll() {
+  if (document.hidden) return;
+  let devices;
+  try {
+    devices = Array.from(navigator.getGamepads()).filter(pad => pad && pad.connected);
+  } catch (error) {
+    unavailable('読み取りエラー', 'Safariでこのページを直接開き直してください。' + error.name);
+    return;
+  }
+  const n64 = devices.find(pad => /N64 Switch Wired/i.test(pad.id));
+  // Some browsers use a generic name. Display the actual ID of a lone controller.
+  const pad = n64 || (devices.length === 1 ? devices[0] : null);
+  if (!devices.length) {
+    unavailable('検出 0台', 'N64をUSB接続し、物理Aボタンを押して離してください。');
+  } else if (!pad) {
+    unavailable('複数台を検出', 'N64版を1台だけ接続してください。');
+  } else if (pad.mapping !== 'standard' || pad.buttons.length < 16 || pad.axes.length < 4 || /SNES Switch Wired/i.test(pad.id)) {
+    unavailable('機器を検出', (pad.id || 'ゲームパッド') + '　N64版の標準割り当てを確認できません。');
+  } else {
+    render(pad);
+  }
+}
+
+document.querySelector('#reset').addEventListener('click', () => {
+  checked.clear();
+  showProgress();
+});
+showProgress();
+
+if (!window.isSecureContext) {
+  unavailable('HTTPSが必要', 'このページをHTTPSで開いてください。');
+} else if (typeof navigator.getGamepads !== 'function') {
+  unavailable('API未対応', 'このブラウザではGamepad APIを使用できません。');
+} else {
+  // Start polling immediately, including while empty. Safari may already have a pad.
+  function frame() {
+    poll();
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) unavailable('一時停止', '画面を前面にすると測定を再開します。');
+  });
+  frame();
+}
+</script>
+</body>
+</html>
