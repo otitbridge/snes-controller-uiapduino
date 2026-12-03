@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "firmware": {
+    "mode": "gamepad-dpad-manual",
+    "bin_sha256": "f68a5134ae845d3145bde60f808890ba22c713dc239ac5b877fb328d412243c1"
+  },
+  "environment": {
+    "device": "iPad Air (M2)",
+    "ipados": "26.5",
+    "delta": "2.0.1",
+    "version_confirmation": "User explicitly confirmed unchanged for this comparison.",
+    "procedure": "Same cable; jumpers 7/8/9 open; normal connection without RESET."
+  },
+  "observations": [
+    {
+      "source": "user_report",
+      "screen": "Delta > Settings > Controllers > Player 1",
+      "reply": "表示されない",
+      "result": "NOT_LISTED"
+    },
+    {
+      "source": "user_report",
+      "screen": "iPad Settings > General",
+      "reply": "「ゲームコントローラ」の項目自体がない",
+      "result": "GAME_CONTROLLER_SETTINGS_ITEM_ABSENT"
+    }
+  ],
+  "system_settings": "GAME_CONTROLLER_SETTINGS_ITEM_ABSENT",
+  "assessment": {
+    "ipad_usb_enumeration": "UNKNOWN",
+    "ipad_gamecontroller_compatibility": "NOT_ESTABLISHED",
+    "delta_assignment_and_gameplay": "NOT_REACHED",
+    "cause": "UNDETERMINED"
+  },
+  "related_evidence": [
+    "gamepad-dpad-2026-11-11.json",
+    "gamepad-dpad-input-2026-11-11.json"
+  ],
+  "limitations": [
+    "Mac GameController discovery and input success do not establish iPadOS compatibility.",
+    "The absent Delta listing alone does not identify a Delta defect or prove failed USB enumeration."
+  ],
+  "next_step": "Investigate the macOS versus iPadOS recognition path and profile requirements before another firmware comparison; do not infer a Delta-only defect."
+}

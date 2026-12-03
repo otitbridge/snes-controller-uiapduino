@@ -148,3 +148,19 @@ clang -std=c11 -Wall -Wextra -Werror scripts/read_keyboard_hid.c -framework IOKi
 能動的なGET_REPORT(Input)取得は `python3 scripts/read_keyboard_control.py 600` です。通常版のキーボード状態をcontrol要求で読む方法で、受動的なInterrupt IN記録とは区別してください。
 
 旧モードのサイズ、照合過程、診断用traceの詳細は [ビルドの開発記録](development/build-history.md) に保存しています。
+
+## 有線SNESゲームパッド版
+
+SNESを配線したV1.4では `bash scripts/build_gamepad.sh sfc powera` を実行します。USB認識だけを試す予備基板には `neutral powera` を使います。[書き込み対象のBINと実機結果](development/gamepad-powera.md)を参照してください。
+
+## 有線N64ゲームパッド試作版
+
+N64用に配線した予備V1.4で `bash scripts/build_gamepad.sh n64 powera` を使う。書き込み対象は `.local/build/gamepad-powera-n64/n64_probe.ino.bin`。N64の配線、Macでの測定手順、確認済みの入力は[N64の検証記録](development/n64-joybus.md)を参照。
+
+## 以前のゲームパッド比較版
+
+`feature/usb-gamepad` では、別スケッチ・別コアコピーで最小ゲームパッドをビルドできます。
+この比較は2026年11月に中断しました。DPad・Home比較版はMacのGameControllerで認識・入力を確認済みですが、iPadのDelta一覧には表示されず、通常使用向けではありません。[中断時点まとめ](development/gamepad-status.md) に各構成の結果を整理しています。ビルド引数、予備基板での入力配線、検証範囲は
+[ゲームパッドの開発資料](development/gamepad.md) を参照してください。
+通信処理の比較候補は `bash scripts/build_gamepad.sh manual transport` で別のコア・ビルド先へ生成します。[候補の内容と実機未確認の範囲](development/gamepad-transport.md) を確認してください。
+DPad・Home記述子の比較版は `bash scripts/build_gamepad.sh manual dpad` です。[入力と比較条件](development/gamepad-dpad.md) を確認してください。

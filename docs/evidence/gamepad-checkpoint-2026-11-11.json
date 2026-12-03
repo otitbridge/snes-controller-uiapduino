@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "status": "PAUSED_BY_USER",
+  "scope": "Checkpoint existing experimental implementations, research, and evidence. No new hardware test or firmware upload.",
+  "checks": {
+    "gamepad_baseline_transport_dpad_normal_and_asan_ubsan": "PASS (6 runs)",
+    "existing_host_tests": "PASS",
+    "mac_diagnostic_compile": "PASS (2 Objective-C tools and 2 raw HID variants; not executed)",
+    "core_manifest_patch_and_source_hashes": "PASS (baseline, transport, dpad)",
+    "saved_bin_hashes": "MATCH (DPad manual, transport manual, normal sfc-keyboard)",
+    "changed_evidence_json_and_relative_document_links": "PASS",
+    "diff_whitespace": "PASS excluding unified-diff patch files. Four reported whitespace lines in the transport patch are required blank context lines (single space); patch bytes and recorded hashes retained.",
+    "public_content_scan": "No home paths, email addresses, credential patterns or personal signing Team assignments found in reviewed changes; heuristic scan, not an exhaustive guarantee."
+  },
+  "ios_diagnostic": "Unsigned build succeeded previously; installation and runtime testing deferred by user.",
+  "test_log_sha256": {
+    ".local/logs/gamepad-checkpoint-tests-2026-11-11.log": "8861e02117e46c1fe9eac1a2931fdfcbc9403dcf0fdb55ebea255f0611506559",
+    ".local/logs/gamepad-checkpoint-host-tests-2026-11-11.log": "1f4c021f8976c0cdc756f8d4ba29c7c3113b88526e6aa9713b526df3f182a0f3"
+  },
+  "resume": "Only after user instruction; consult docs/development/gamepad-status.md."
+}

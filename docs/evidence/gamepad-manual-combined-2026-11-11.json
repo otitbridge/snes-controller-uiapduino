@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Mac manual simultaneous button 1 + X positive, release button 1 while retaining X positive, then release all.",
+  "firmware": {
+    "mode": "gamepad-manual",
+    "bin_sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6"
+  },
+  "instructions": "SFC disconnected spare board; USB remains connected. Connect pins 7 and 8 to GND for about 5 seconds; open pin 7 only and hold pin 8 for about 5 seconds; open pin 8 and wait about 3 seconds. Sequential initial connection allowed.",
+  "user_reply": "完了",
+  "capture": {
+    "command": ".local/bin/read_gamepad_hid 600",
+    "stopped_after_completion": true,
+    "exit_code": 0,
+    "api": "Non-exclusive IOHIDManager callbacks",
+    "samples": 11167,
+    "invalid": 0,
+    "first_sample_seconds": 0.0034,
+    "last_sample_seconds": 89.333035,
+    "max_callback_gap_seconds": 0.0299,
+    "transitions": [
+      {
+        "seconds": 0.0034,
+        "state": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 36.772084,
+        "state": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 39.46812,
+        "state": [
+          127,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 52.741307,
+        "state": [
+          127,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 52.756538,
+        "state": [
+          127,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 52.796671,
+        "state": [
+          127,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 52.925031,
+        "state": [
+          127,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 52.94206,
+        "state": [
+          127,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 52.956762,
+        "state": [
+          127,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 52.988706,
+        "state": [
+          127,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 60.093435,
+        "state": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "log_sha256": "b3244cbcb855247620b20633222f39ccff3490019fceeabf0b48875343317648",
+    "reader_source_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0"
+  },
+  "results": {
+    "simultaneous_hold_seconds": 13.273187,
+    "stable_right_only_after_button_release_seconds": 7.104729,
+    "right_uninterrupted_from_combined_until_final_release_seconds": 20.625315,
+    "final_state": [
+      0,
+      0,
+      0
+    ],
+    "result": "PASS_WITH_OBSERVATION",
+    "criteria": "Both inputs held >5s; right remains throughout button release; stable right-only state >5s; final neutral."
+  },
+  "observation": {
+    "button_release_transition_window_seconds": 0.247399,
+    "button_reassertions": 3,
+    "right_dropped_during_button_release": false,
+    "description": "Button 1 toggled briefly near release, then stayed released. X positive was uninterrupted.",
+    "possible_cause": "Jumper contact bounce/recontact; not established by electrical measurement. Firmware has no debounce."
+  },
+  "not_tested": [
+    "30-second or longer hold",
+    "iPhone/iPad/Delta recognition and operation",
+    "SFC integration"
+  ],
+  "limitations": [
+    "Host transition intervals, not electrical measurements.",
+    "One trial; release toggles retained as observed rather than counted as malformed HID reports."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false,
+    "raw_log": "Ignored .local/logs only."
+  }
+}

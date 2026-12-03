@@ -19,21 +19,33 @@ def files(directory):
     return {p.relative_to(directory): p for p in directory.rglob('*') if p.is_file()}
 
 
-def main():
+def main(profile='sfc'):
+    if profile not in ('sfc', 'gamepad', 'gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
+        raise ValueError('Unknown core profile')
     root = Path(__file__).resolve().parent.parent
     subprocess.run(['python3', str(root / 'scripts/verify_arduino_core.py')], check=True)
     data = root / '.local/arduino-data'
-    derived = root / '.local/sfc-arduino-data'
+    derived = root / f'.local/{profile}-arduino-data'
     rel = Path('packages/UIAP_HID/hardware/ch32v/1.2.15')
     original = data / rel
     target = derived / rel
     patches = [root / 'patches/uiap-1.2.15-coherent-keyboard.patch',
                root / 'patches/uiap-1.2.15-input-get-report.patch']
-    manifest_path = root / '.local/sfc-core-manifest.json'
+    manifest_path = root / f'.local/{profile}-core-manifest.json'
     permitted = {Path('cores/arduino/uiapusb.c'), Path('cores/arduino/uiapusb.h'),
                  Path('cores/arduino/usb_config.h')}
+    if profile in ('gamepad', 'gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
+        patches = [root / 'patches/uiap-1.2.15-gamepad.patch']
+        permitted.add(Path('boards.txt'))
+        if profile in ('gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
+            patches.append(root / 'patches/uiap-1.2.15-gamepad-transport.patch')
+        if profile == 'gamepad-dpad':
+            patches.append(root / 'patches/uiap-1.2.15-gamepad-dpad.patch')
 
-    with tempfile.TemporaryDirectory(prefix='sfc-core-', dir=root / '.local') as temp:
+        if profile == 'gamepad-powera':
+            patches.append(root / 'patches/uiap-1.2.15-gamepad-powera.patch')
+
+    with tempfile.TemporaryDirectory(prefix=f'{profile}-core-', dir=root / '.local') as temp:
         prepared = Path(temp) / 'platform'
         shutil.copytree(original, prepared)
         for patch in patches:
@@ -68,9 +80,9 @@ def main():
 
     config = json.loads((root / '.local/arduino-cli.yaml').read_text())
     config['directories']['data'] = str(derived)
-    config['directories']['user'] = str(root / '.local/sfc-sketchbook')
-    config['build_cache']['path'] = str(root / '.local/sfc-arduino-cache')
-    (root / '.local/sfc-arduino-cli.yaml').write_text(json.dumps(config, indent=2) + '\n')
+    config['directories']['user'] = str(root / f'.local/{profile}-sketchbook')
+    config['build_cache']['path'] = str(root / f'.local/{profile}-arduino-cache')
+    (root / f'.local/{profile}-arduino-cli.yaml').write_text(json.dumps(config, indent=2) + '\n')
     manifest = {
         'base_package': 'UIAP_HID:ch32v@1.2.15',
         'source_commit': '9471a150c9837c9055ef62ef759a1a593eddf1b1',
@@ -82,7 +94,7 @@ def main():
                           for p in sorted(changed)},
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
-    print('PASS: dedicated SFC core has exactly three patched files; original core retained')
+    print(f'PASS: dedicated {profile} core has exactly {len(changed)} patched files; original core retained')
 
 
 if __name__ == '__main__':

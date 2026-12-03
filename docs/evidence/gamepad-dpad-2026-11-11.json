@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "status": "FLASHED_VERIFIED_MAC_GAMECONTROLLER_DISCOVERED",
+  "firmware": {
+    "mode": "gamepad-dpad-manual",
+    "bin_bytes": 4772,
+    "bin_sha256": "f68a5134ae845d3145bde60f808890ba22c713dc239ac5b877fb328d412243c1",
+    "cli_flash_bytes": 4612,
+    "static_ram_bytes": 168,
+    "vid": "1209",
+    "pid": "D004",
+    "bcd_device": "0100"
+  },
+  "report": {
+    "bytes": 3,
+    "byte_0": "bits 0/1/2/3: DPad Up/Down/Left/Right; remaining bits zero",
+    "byte_1": "bit 0: Consumer AC Home; remaining bits zero",
+    "byte_2": "buttons 1..8",
+    "report_id": null
+  },
+  "manual_inputs": {
+    "7": "PC5: Button 1 to GND",
+    "8": "PC6: DPad Right to GND",
+    "9": "PC7: Home to GND",
+    "mode": "INPUT_PULLUP on spare board, SFC disconnected",
+    "unimplemented_physical_inputs": "Other directions and buttons are API-tested but not wired by this sketch."
+  },
+  "tests": {
+    "compiled_descriptor": "PASS",
+    "api_and_manual_neutral_sketches": "PASS",
+    "transport_regression": "PASS",
+    "asan_ubsan": "PASS",
+    "baseline_gamepad": "PASS",
+    "initial_test_harness_issue": "Fake uiapusb.h shadowed actual derived header; test include ordering corrected, final tests use the real derived header."
+  },
+  "core_manifest": {
+    "base_package": "UIAP_HID:ch32v@1.2.15",
+    "source_commit": "9471a150c9837c9055ef62ef759a1a593eddf1b1",
+    "patches": [
+      {
+        "path": "patches/uiap-1.2.15-gamepad.patch",
+        "sha256": "726e4862cdd4d4d8277e035633a40f22d0cb0a8b10db0f4885369133735cb69a"
+      },
+      {
+        "path": "patches/uiap-1.2.15-gamepad-transport.patch",
+        "sha256": "5dd1620cbfd26393bff3ed76c9b7967b0c494a2ab1c043bf08882be932c9248c"
+      },
+      {
+        "path": "patches/uiap-1.2.15-gamepad-dpad.patch",
+        "sha256": "fa3948a88af6505fbc7cfc562461bc776fc14c6a8a452f3f831fc529ae5637fb"
+      }
+    ],
+    "unchanged_files": 727,
+    "changed_files": {
+      "boards.txt": {
+        "original_sha256": "8e8498cfb17a3309deae20e1ca63464509e529f9a9a36373dd076b8b98e41cc9",
+        "patched_sha256": "d381d7a04d7ee39134181b78e1e75bf74a72d28dbb80251ecc71fffa5f539566"
+      },
+      "cores/arduino/uiapusb.c": {
+        "original_sha256": "433239df8cb14219d0c633a2265e73d200e3aa4160ab4aee92fcbb683a7ade93",
+        "patched_sha256": "1143b3e8d974834d567c18cf7bceeef7d393e3291532a392a0c49c81b30cbdb3"
+      },
+      "cores/arduino/uiapusb.h": {
+        "original_sha256": "1f891b6ebae695a52c1335037be16540a61a24417734f1368665622d7d4bf528",
+        "patched_sha256": "e59c332adf520b0726b7c6e531b21eafe21dee79a591764f9e85ba88615ac8b8"
+      },
+      "cores/arduino/usb_config.h": {
+        "original_sha256": "ddbdd13c53ad3b81aaa75095f88d4230cea667927c566772d3aacdfd4fbc0993",
+        "patched_sha256": "7183cd1ade74a7650acb29b564ce5dbe7628741f102a0c4f7bf40550cbc55ed2"
+      }
+    }
+  },
+  "artifacts": {
+    "patches/uiap-1.2.15-gamepad-dpad.patch": "fa3948a88af6505fbc7cfc562461bc776fc14c6a8a452f3f831fc529ae5637fb",
+    "firmware/gamepad_dpad_probe/gamepad_dpad_probe.ino": "0b5debeb835ca57de5a883a434d1ee88c1b102c7c376cd12392666713f2ba156",
+    "tests/test_gamepad_dpad.py": "46b723c70b71fce1e54230456d1173989db4362cf6724a8e329f02ed396d8ee0",
+    "tests/gamepad_dpad_probe_test.cpp": "89420d29b371c40145fa7ab64f54d5753c4c44343b883a31e11ddf24f0a99ee0"
+  },
+  "upload": {
+    "status": "PASS_ON_SECOND_ATTEMPT",
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit_code": 1,
+        "progress_bytes": 1408,
+        "padded_bytes": 4800,
+        "readback_verified": false,
+        "application_started": false,
+        "failure": "Feature Report reception failed during write at 0x08000900; USB device absent on subsequent enumeration.",
+        "cause": "UNDETERMINED",
+        "local_log_sha256": "fc4e22d3ee53087a98e3822e2254c2f769fd9e9743c0c726ed2551e7ce5bf672"
+      },
+      {
+        "attempt": 2,
+        "exit_code": 0,
+        "padded_bytes": 4800,
+        "readback_verified": true,
+        "application_started": true,
+        "normal_usb_at_same_location": true,
+        "bootloader_written": false,
+        "bin_sha256": "f68a5134ae845d3145bde60f808890ba22c713dc239ac5b877fb328d412243c1",
+        "local_log_sha256": "66f527f1cf4ed8329fa40c2f22c21b6245c21f8dcfa91b928156f1a5796f5657"
+      }
+    ]
+  },
+  "mac_gamecontroller": {
+    "result": "DISCOVERED",
+    "poll_count": 10,
+    "target_count_each_poll": 1,
+    "foreground_each_poll": true,
+    "connect_notification_observed": true,
+    "profile": {
+      "axes": [
+        "Direction Pad X Axis",
+        "Direction Pad Y Axis"
+      ],
+      "buttons": [
+        "Button A",
+        "Button B",
+        "Button Menu",
+        "Button X",
+        "Button Y",
+        "Direction Pad Down",
+        "Direction Pad Left",
+        "Direction Pad Right",
+        "Direction Pad Up",
+        "Left Shoulder",
+        "Left Trigger",
+        "Right Shoulder",
+        "Right Trigger"
+      ],
+      "dpads": [
+        "Direction Pad"
+      ],
+      "extended_profile": 0,
+      "micro_profile": 1,
+      "product_category": "MFi",
+      "vendor_name": "UIAPduino Gamepad Probe"
+    },
+    "category_scope": "MFi is the category string reported by the macOS API; this does not claim MFi certification.",
+    "macos": "26.7.1",
+    "diagnostic_exit_code": 0,
+    "local_log_sha256": "baed8ce15afd74e379523ec6c11c918d60725530a18aa1420f787e43a9c04e3b",
+    "physical_input_test": "NOT_PERFORMED"
+  },
+  "ipad_gamecontroller": "NOT_TESTED",
+  "limitations": [
+    "Descriptor comparison is an experimental hypothesis, not an MFi or Apple compatibility claim.",
+    "Host transport tests model USB ACK effects; no wire-level timing capture.",
+    "No SFC integration.",
+    "Mac discovery does not establish iPad/Delta support.",
+    "DPad and Home declarations were changed together; their individual causal contributions were not isolated.",
+    "First upload communication failure cause remains undetermined; a separate retry passed full readback."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  },
+  "device_descriptor_observation": {
+    "matching_gamepads": 1,
+    "descriptor_matches_compiled_candidate": true,
+    "report_descriptor_hex": "05010905a10115002501099009910993099275019504810295048103050c0a2302950181029507810305091901290895088102c0",
+    "product": "UIAPduino Gamepad Probe",
+    "primary_usage_page": 1,
+    "primary_usage": 5
+  },
+  "next_step": "Validate Button 1, DPad Right and Home press/hold/release in Mac GameController, then independently check iPad/Delta discovery."
+}

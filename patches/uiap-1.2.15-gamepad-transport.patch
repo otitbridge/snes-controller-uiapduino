@@ -1,0 +1,164 @@
+--- a/cores/arduino/uiapusb.c
++++ b/cores/arduino/uiapusb.c
+@@ -85,6 +85,12 @@
+ static volatile uint8_t gamepad_reports[2][3];
+ static volatile uint8_t gamepad_active;
+ static uint8_t gamepad_control_snapshot[3];
++// ISR-owned transfer state. The pending packet is immutable until ACK.
++static uint8_t gamepad_tx[3], gamepad_pending, gamepad_pending_toggle;
++static uint8_t gamepad_have_ack, gamepad_idle, gamepad_idle_snapshot;
++static uint8_t gamepad_configured, gamepad_config_snapshot, gamepad_due_valid;
++static uint32_t gamepad_tx_ticks, gamepad_last_ticks, gamepad_due_ticks;
++#define GAMEPAD_IDLE_TICKS (48000u * 4u) // pinned 48 MHz SysTick
+ 
+ void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons)
+ {
+@@ -96,18 +102,52 @@
+     gamepad_active = next;
+ }
+ 
++static void gamepad_observe_ack(struct usb_endpoint *e)
++{
++    // rv003usb.S changes toggle_in only after the host's ACK.
++    if (gamepad_pending && e->toggle_in != gamepad_pending_toggle) {
++        gamepad_pending = 0;
++        gamepad_have_ack = 1;
++        gamepad_last_ticks = gamepad_tx_ticks;
++        gamepad_due_valid = gamepad_idle != 0;
++        gamepad_due_ticks = gamepad_last_ticks + (uint32_t)gamepad_idle * GAMEPAD_IDLE_TICKS;
++    }
++}
++
+ void usb_handle_user_in_request(struct usb_endpoint *e, uint8_t *scratchpad,
+                                int endp, uint32_t sendtok,
+                                struct rv003usb_internal *ist)
+ {
+-    (void)e; (void)scratchpad; (void)ist;
+-    if (endp == 1) {
++    (void)scratchpad; (void)ist;
++    if (endp == 0) { // Only unsupported control replies use the custom EP0 path.
++        usb_send_data(0, 0, 2, 0x1e); // STALL handshake, not a zero-length DATA packet
++        return;
++    }
++    if (endp != 1 || !gamepad_configured) {
++        usb_send_data(0, 0, 2, 0x5a); // NAK
++        return;
++    }
++    gamepad_observe_ack(e);
++    if (!gamepad_pending) {
+         const uint8_t active = gamepad_active;
+         __asm__ volatile("" ::: "memory");
+-        usb_send_data((const uint8_t *)gamepad_reports[active], 3, 0, sendtok);
+-    } else {
+-        usb_send_empty(sendtok);
+-    }
++        const uint32_t now = SysTick->CNT;
++        const int changed = !gamepad_have_ack ||
++            gamepad_tx[0] != gamepad_reports[active][0] ||
++            gamepad_tx[1] != gamepad_reports[active][1] ||
++            gamepad_tx[2] != gamepad_reports[active][2];
++        if (!changed && !(gamepad_due_valid && (int32_t)(now - gamepad_due_ticks) >= 0)) {
++            usb_send_data(0, 0, 2, 0x5a);
++            return;
++        }
++        gamepad_tx[0] = gamepad_reports[active][0];
++        gamepad_tx[1] = gamepad_reports[active][1];
++        gamepad_tx[2] = gamepad_reports[active][2];
++        gamepad_pending_toggle = e->toggle_in;
++        gamepad_pending = 1;
++    }
++    gamepad_tx_ticks = SysTick->CNT; // anchor idle to the most recent retry, too
++    usb_send_data(gamepad_tx, 3, 0, sendtok);
+ }
+ 
+ void usb_handle_hid_get_report_start(struct usb_endpoint *e, int reqLen,
+@@ -115,7 +155,7 @@
+ {
+     e->opaque = 0;
+     e->max_len = 0;
+-    // Interface 0, Input report, no Report ID. Snapshot survives later setters.
++    e->custom = 1;
+     if (wvi == 0x00000100 && reqLen > 0) {
+         const uint8_t active = gamepad_active;
+         __asm__ volatile("" ::: "memory");
+@@ -124,14 +164,67 @@
+         gamepad_control_snapshot[2] = gamepad_reports[active][2];
+         e->opaque = gamepad_control_snapshot;
+         e->max_len = reqLen < 3 ? reqLen : 3;
++        e->custom = 0;
+     }
+ }
+ 
+ void usb_handle_hid_set_report_start(struct usb_endpoint *e, int reqLen,
+                                     uint32_t wvi)
+ {
+-    // No Output/Feature reports. Retain upstream empty-response behavior.
+-    (void)e; (void)reqLen; (void)wvi;
++    // No writable Input, Output or Feature reports.
++    (void)reqLen; (void)wvi;
++    e->custom = 1;
++}
++
++void usb_handle_other_control_message(struct usb_endpoint *e, struct usb_urb *s,
++                                     struct rv003usb_internal *ist)
++{
++    const uint32_t value = s->lValueLSBIndexMSB;
++    const uint16_t request = s->wRequestTypeLSBRequestMSB;
++    if (request == 0x02a1) { // GET_IDLE, interface 0, report ID 0
++        e->custom = 1;
++        if (value == 0 && s->wLength == 1) {
++            gamepad_idle_snapshot = gamepad_idle;
++            e->opaque = &gamepad_idle_snapshot;
++            e->max_len = 1;
++            e->custom = 0;
++        }
++    } else if (request == 0x0a21) { // SET_IDLE
++        e->custom = 1;
++        if ((value & 0xffff00ffu) == 0 && s->wLength == 0) {
++            gamepad_observe_ack(&ist->eps[1]);
++            const uint32_t now = SysTick->CNT;
++            const int32_t remaining = (int32_t)(gamepad_due_ticks - now);
++            gamepad_idle = (uint8_t)(value >> 8);
++            // Keep an old expiry within the final 4 ms; apply the new rate after it.
++            if (!(gamepad_due_valid && remaining >= 0 && remaining < (int32_t)GAMEPAD_IDLE_TICKS)) {
++                gamepad_due_valid = gamepad_idle != 0;
++                gamepad_due_ticks = gamepad_last_ticks + (uint32_t)gamepad_idle * GAMEPAD_IDLE_TICKS;
++            }
++            e->custom = 0;
++        }
++    } else if (request == 0x0900) { // SET_CONFIGURATION (also resets EP1 DATA toggle)
++        e->custom = 1;
++        if (value <= 1 && s->wLength == 0) {
++            gamepad_configured = (uint8_t)value;
++            gamepad_pending = gamepad_have_ack = gamepad_due_valid = gamepad_idle = 0;
++            gamepad_last_ticks = SysTick->CNT;
++            ist->eps[1].toggle_in = ist->eps[1].count = 0;
++            e->custom = 0;
++        }
++    } else if (request == 0x0880) { // GET_CONFIGURATION
++        e->custom = 1;
++        if (value == 0 && s->wLength == 1) {
++            gamepad_config_snapshot = gamepad_configured;
++            e->opaque = &gamepad_config_snapshot;
++            e->max_len = 1;
++            e->custom = 0;
++        }
++    } else if ((request & 0x60u) == 0x20u) {
++        // Non-boot gamepad: GET/SET_PROTOCOL and other unknown HID requests STALL.
++        e->custom = 1;
++    }
++    // Other standard requests retain rv003usb's behavior; not full USB compliance.
+ }
+ /* END PROJECT GAMEPAD */
+ #elif defined(UIAP_COMPOSITE_HID)
+--- a/cores/arduino/usb_config.h
++++ b/cores/arduino/usb_config.h
+@@ -14,7 +14,7 @@
+ #define RV003USB_OPTIMIZE_FLASH    1
+ #define RV003USB_EVENT_DEBUGGING   0
+ #define RV003USB_HANDLE_IN_REQUEST 1
+-#define RV003USB_OTHER_CONTROL     0
++#define RV003USB_OTHER_CONTROL     1
+ #define RV003USB_HANDLE_USER_DATA  0
+ #define RV003USB_HID_FEATURES      1
+ #define RV003USB_USB_TERMINAL      0

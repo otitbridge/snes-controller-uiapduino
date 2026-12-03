@@ -14,7 +14,9 @@
 
 ## 0. Codexが最初に実行すること
 
-2026-11-11追記：[USB HID・DirectInput・XInputの公開実装調査](docs/development/gamepad-windows-research.md) をmainの開発資料に保存しました。キーボード版を合意した確認範囲での完成品として維持し、`feature/usb-gamepad` の実験は保留を継続します。Windows 11での試験は未実施で、以下の初期計画をゲームパッド開発の再開指示として扱わないでください。
+2026-12-03時点で、UIAPduino V1.4用の有線ゲームパッドは、SNES・N64ともiPhoneのDeltaでプレイヤー1に選択し、実ゲームで操作を確認しました。配線・書き込み・検証範囲は [SNES版](docs/development/gamepad-powera.md) と [N64版](docs/development/n64-joybus.md) に記載しています。以下の初期計画はキーボード版のものです。
+
+2026-11-11に中断した初期ゲームパッド3構成の測定は [中断時点まとめ](docs/development/gamepad-status.md) に保存しています。当時の [公開プロジェクト調査](docs/development/gamepad-public-projects.md) と [Windows向けの公開実装調査](docs/development/gamepad-windows-research.md) も参照できます。Windows 11での実機試験は未実施です。
 
 1. この文書を読み、作業ディレクトリ、既存ファイル、Gitの変更状態、利用可能なビルド環境を確認する。
 2. 既存M5StickS3リポジトリと本書の参照コミットを読み取り専用の比較対象として確認する。既存版をUIAPduino用に上書きしない。

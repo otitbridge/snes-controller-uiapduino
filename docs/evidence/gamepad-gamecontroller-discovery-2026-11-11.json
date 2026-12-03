@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Read-only comparison of IOHID and GameController enumeration on macOS; no firmware changes or upload.",
+  "environment": {
+    "macos": "26.7.1",
+    "firmware": "gamepad-manual",
+    "bin_sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6"
+  },
+  "method": {
+    "command": "python3 scripts/inspect_gamecontroller.py",
+    "application": "Local AppKit app bundle, active foreground window, main application event loop",
+    "info_plist_profiles": [
+      "ExtendedGamepad",
+      "MicroGamepad"
+    ],
+    "poll_seconds": 1,
+    "poll_count": 10,
+    "connection_notifications_registered": true,
+    "iohid_match": {
+      "vendor_id": "1209",
+      "product_id": "D004",
+      "usage_page": 1,
+      "usage": 5
+    },
+    "hid_open_or_write": false,
+    "background_input_override": false,
+    "exit_code": 0
+  },
+  "result": {
+    "target_iohid_count_all_polls": 1,
+    "gc_controller_count_all_polls": 0,
+    "application_active_all_polls": true,
+    "connection_notifications": 0,
+    "samples": [
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      }
+    ]
+  },
+  "artifacts": {
+    "raw_log": ".local/logs/gamecontroller-discovery-2026-11-11-03.jsonl",
+    "raw_log_sha256": "e73d6efc9208377f84d6258dffe5cb0794d5dd2118a151cd7a3efdd777a0670a",
+    "source_sha256": {
+      "scripts/inspect_gamecontroller.m": "8c7882490aac5c438db0a76cc547cca3319ca5fea2007d0627309b9da499a4c3",
+      "scripts/inspect_gamecontroller.py": "0b320911adb80165f2f07aa2c8b00ed4ad31c0858c5bf93039d7c37aa80bebb1"
+    }
+  },
+  "earlier_runs": [
+    {
+      "log": ".local/logs/gamecontroller-discovery-2026-11-11-01.jsonl",
+      "result": "Same 10 foreground snapshots; initial app stop did not wake event loop. Diagnostic process terminated after capture; fixed by posting an application event."
+    },
+    {
+      "log": ".local/logs/gamecontroller-discovery-2026-11-11-02.jsonl",
+      "result": "Same 10 foreground snapshots; corrected app exited normally."
+    }
+  ],
+  "assessment": "This Mac enumerates the target through IOHID but not through GameController in this diagnostic. The observation does not identify the recognition rule or establish the same failure mechanism on iOS.",
+  "limitations": [
+    "No known-compatible controller positive control; user reports none available.",
+    "No iOS/iPadOS USB trace or native GameController diagnostic.",
+    "No reconnect performed during the diagnostic; device was already attached.",
+    "Does not prove an Apple/Delta bug, mandatory MFi certification, or that adding axes/buttons will fix recognition."
+  ],
+  "research": {
+    "apple_hid_category": "https://developer.apple.com/documentation/gamecontroller/gcproductcategoryhid",
+    "apple_guidelines": {
+      "url": "https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf",
+      "edition": "R32 Update 1",
+      "date": "2026-10-30",
+      "sha256": "d94721a5c78039ec813a897027754fb42ed3d21890d6f1c2af3c02854aafd81e",
+      "sections": [
+        "54.1",
+        "54.1.1",
+        "54.1.2",
+        "54.2.1"
+      ],
+      "pages_reviewed": [
+        320,
+        321
+      ],
+      "findings": [
+        "Guidelines call for reports on control state changes, matching declared report length and declared controls, and USB HID 1.11 compliance.",
+        "Current probe sends the same state on each interrupt IN; idle handling and unsupported control requests remain incomplete.",
+        "Manual probe declares two axes and eight buttons, but only X positive and button 1 are currently driven."
+      ],
+      "causality": "These are review gaps, not demonstrated causes of GameController non-enumeration."
+    },
+    "next_steps": [
+      "Review HID control handling and change-driven interrupt reports with correct retry/ACK semantics before preparing a separate candidate.",
+      "Keep transport fixes separate from descriptor/profile changes and retain current firmware as baseline.",
+      "A new descriptor alone is not evidence of iOS GameController compatibility."
+    ]
+  },
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

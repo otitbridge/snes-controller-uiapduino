@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Physical jumper single-input trial of transport candidate on Mac, after verified upload.",
+  "firmware": {
+    "mode": "gamepad-transport-manual",
+    "bin_sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008"
+  },
+  "procedure": {
+    "board": "SFC-disconnected spare UIAPduino; pins 7 and 8 are pull-up inputs",
+    "operator": "user",
+    "requested": "7 to GND about 5s then open; 8 to GND about 5s then open",
+    "user_reply": "完了"
+  },
+  "capture": {
+    "tool": "scripts/read_gamepad_hid.c",
+    "mode": "nonexclusive IOHID input report callback",
+    "source_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0",
+    "local_log": ".local/logs/gamepad-transport-input-2026-11-11-01.jsonl",
+    "log_sha256": "ac54c5eec11a82f07e29d42b042392fc05ffaa70104e9a57d51ec7f47d504091",
+    "samples": 4,
+    "invalid": 0,
+    "exit_code": 0,
+    "capture_stopped_after_operation": true
+  },
+  "observations": {
+    "events": [
+      {
+        "event": "sample",
+        "seconds": 46.406355,
+        "x": 0,
+        "y": 0,
+        "buttons": 1
+      },
+      {
+        "event": "sample",
+        "seconds": 54.581753,
+        "x": 0,
+        "y": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 55.789528,
+        "x": 127,
+        "y": 0,
+        "buttons": 0
+      },
+      {
+        "event": "sample",
+        "seconds": 62.750335,
+        "x": 0,
+        "y": 0,
+        "buttons": 0
+      }
+    ],
+    "button1_hold_seconds": 8.175398,
+    "right_hold_seconds": 6.960807,
+    "extra_transitions": 0,
+    "final_state": {
+      "x": 0,
+      "y": 0,
+      "buttons": 0
+    }
+  },
+  "result": "PASS_SINGLE_INPUT_PRESS_HOLD_RELEASE",
+  "limitations": [
+    "Durations are host report timestamp differences, not electrical measurements.",
+    "No periodic reports while held: consistent with change-driven reporting; this is not a USB bus-level NAK/ACK capture.",
+    "No initial neutral interrupt report observed after the reader attached.",
+    "Combined input, partial release and >=30-second hold are separate tests.",
+    "Apple GameController recognition remains unconfirmed; prior candidate discovery returned zero controllers."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

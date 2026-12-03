@@ -1,0 +1,152 @@
+--- a/cores/arduino/usb_config.h
++++ b/cores/arduino/usb_config.h
+@@ -30,39 +30,34 @@
+ #ifdef INSTANCE_DESCRIPTORS
+ static const uint8_t device_descriptor[] = {
+     18, 1, 0x10, 0x01, 0, 0, 0, 8,
+-    // Retain upstream development identity; not a new assigned product ID.
+-    0x09, 0x12, 0x04, 0xd0, 0x00, 0x01, 1, 2, 3, 1,
+-};
++    // PowerA wired compatibility experiment, matching the tested M5StickS3 profile.
++    0xd6, 0x20, 0x11, 0xa7, 0x10, 0x05, 1, 2, 3, 1,
++};
++// Input layout adapted from the M5StickS3 Switch wired report (GP2040-CE, MIT).
+ static const uint8_t gamepad_hid_desc[] = {
+-    0x05, 0x01,        // Usage Page: Generic Desktop
+-    0x09, 0x05,        // Usage: Game Pad
+-    0xa1, 0x01,        // Application collection (not Physical)
+-    0x09, 0x30,        // X
+-    0x09, 0x31,        // Y
+-    0x15, 0x81,        // Logical minimum -127
+-    0x25, 0x7f,        // Logical maximum 127
+-    0x75, 0x08,        // 8 bits per axis
+-    0x95, 0x02,        // 2 axes
+-    0x81, 0x02,        // Input: Data, Variable, Absolute
+-    0x05, 0x09,        // Usage Page: Button
+-    0x19, 0x01,        // Button 1
+-    0x29, 0x08,        // through Button 8
+-    0x15, 0x00,
+-    0x25, 0x01,
+-    0x75, 0x01,        // 1 bit per button
+-    0x95, 0x08,
+-    0x81, 0x02,
+-    0xc0,
++  0x05,1, 0x09,5, 0xa1,1,
++  0x15,0, 0x25,1, 0x35,0, 0x45,1, 0x75,1, 0x95,16,
++  0x05,9, 0x19,1, 0x29,16, 0x81,2, // buttons
++  0x05,1, 0x25,7, 0x46,0x3b,1, 0x75,4, 0x95,1, 0x65,0x14,
++  0x09,0x39, 0x81,0x42, 0x65,0, 0x95,1, 0x81,1, // hat and padding
++  0x26,0xff,0, 0x46,0xff,0, 0x09,0x30, 0x09,0x31, 0x09,0x32, 0x09,0x35,
++  0x75,8, 0x95,4, 0x81,2, // sticks
++  0x06,0,0xff, 0x09,0x20, 0x95,1, 0x81,2, 0xc0
+ };
+ static const uint8_t config_descriptor[] = {
+     9, 2, 34, 0, 1, 1, 0, 0x80, 0x64,
+     9, 4, 0, 0, 1, 3, 0, 0, 0, // interface 0: HID, no boot protocol
+     9, 0x21, 0x11, 0x01, 0, 1, 0x22, sizeof(gamepad_hid_desc), 0,
+-    7, 5, 0x81, 3, 3, 0, 10,    // EP1 IN, 3 bytes, low-speed 10 ms
++    7, 5, 0x81, 3, 8, 0, 10,    // EP1 IN, 8 bytes, low-speed 10 ms
+ };
+ #define STR_MANUFACTURER u"UIAP"
+-#define STR_PRODUCT      u"UIAPduino Gamepad Probe"
+-#define STR_SERIAL       u"GPTEST000"
++#ifdef UIAP_N64_GAMEPAD
++#define STR_PRODUCT      u"N64 Switch Wired"
++#define STR_SERIAL       u"UIAPN6401"
++#else
++#define STR_PRODUCT      u"SNES Switch Wired"
++#define STR_SERIAL       u"UIAPSNES01"
++#endif
+ struct usb_string_descriptor_struct {
+     uint8_t bLength;
+     uint8_t bDescriptorType;
+--- a/cores/arduino/uiapusb.c
++++ b/cores/arduino/uiapusb.c
+@@ -82,22 +82,21 @@
+ // ============================================================
+ #ifdef UIAP_GAMEPAD_HID
+ /* BEGIN PROJECT GAMEPAD: main is the sole writer, USB ISR is the reader. */
+-static volatile uint8_t gamepad_reports[2][3];
++static volatile uint8_t gamepad_reports[2][8];
+ static volatile uint8_t gamepad_active;
+-static uint8_t gamepad_control_snapshot[3];
++static uint8_t gamepad_control_snapshot[8];
+ // ISR-owned transfer state. The pending packet is immutable until ACK.
+-static uint8_t gamepad_tx[3], gamepad_pending, gamepad_pending_toggle;
++static uint8_t gamepad_tx[8], gamepad_pending, gamepad_pending_toggle;
+ static uint8_t gamepad_have_ack, gamepad_idle, gamepad_idle_snapshot;
+ static uint8_t gamepad_configured, gamepad_config_snapshot, gamepad_due_valid;
+ static uint32_t gamepad_tx_ticks, gamepad_last_ticks, gamepad_due_ticks;
+ #define GAMEPAD_IDLE_TICKS (48000u * 4u) // pinned 48 MHz SysTick
+ 
+-void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons)
++void uiapgamepad_set_report(const uint8_t report[8])
+ {
+     const uint8_t next = gamepad_active ^ 1u;
+-    gamepad_reports[next][0] = (uint8_t)(x == -128 ? -127 : x);
+-    gamepad_reports[next][1] = (uint8_t)(y == -128 ? -127 : y);
+-    gamepad_reports[next][2] = buttons;
++    for (unsigned i = 0; i < sizeof(gamepad_tx); ++i)
++        gamepad_reports[next][i] = report[i];
+     __asm__ volatile("" ::: "memory");
+     gamepad_active = next;
+ }
+@@ -132,22 +131,20 @@
+         const uint8_t active = gamepad_active;
+         __asm__ volatile("" ::: "memory");
+         const uint32_t now = SysTick->CNT;
+-        const int changed = !gamepad_have_ack ||
+-            gamepad_tx[0] != gamepad_reports[active][0] ||
+-            gamepad_tx[1] != gamepad_reports[active][1] ||
+-            gamepad_tx[2] != gamepad_reports[active][2];
++        int changed = !gamepad_have_ack;
++        for (unsigned i = 0; i < sizeof(gamepad_tx); ++i)
++            changed |= gamepad_tx[i] != gamepad_reports[active][i];
+         if (!changed && !(gamepad_due_valid && (int32_t)(now - gamepad_due_ticks) >= 0)) {
+             usb_send_data(0, 0, 2, 0x5a);
+             return;
+         }
+-        gamepad_tx[0] = gamepad_reports[active][0];
+-        gamepad_tx[1] = gamepad_reports[active][1];
+-        gamepad_tx[2] = gamepad_reports[active][2];
++        for (unsigned i = 0; i < sizeof(gamepad_tx); ++i)
++            gamepad_tx[i] = gamepad_reports[active][i];
+         gamepad_pending_toggle = e->toggle_in;
+         gamepad_pending = 1;
+     }
+     gamepad_tx_ticks = SysTick->CNT; // anchor idle to the most recent retry, too
+-    usb_send_data(gamepad_tx, 3, 0, sendtok);
++    usb_send_data(gamepad_tx, sizeof(gamepad_tx), 0, sendtok);
+ }
+ 
+ void usb_handle_hid_get_report_start(struct usb_endpoint *e, int reqLen,
+@@ -159,11 +156,10 @@
+     if (wvi == 0x00000100 && reqLen > 0) {
+         const uint8_t active = gamepad_active;
+         __asm__ volatile("" ::: "memory");
+-        gamepad_control_snapshot[0] = gamepad_reports[active][0];
+-        gamepad_control_snapshot[1] = gamepad_reports[active][1];
+-        gamepad_control_snapshot[2] = gamepad_reports[active][2];
++        for (unsigned i = 0; i < sizeof(gamepad_control_snapshot); ++i)
++            gamepad_control_snapshot[i] = gamepad_reports[active][i];
+         e->opaque = gamepad_control_snapshot;
+-        e->max_len = reqLen < 3 ? reqLen : 3;
++        e->max_len = reqLen < 8 ? reqLen : 8;
+         e->custom = 0;
+     }
+ }
+--- a/cores/arduino/uiapusb.h
++++ b/cores/arduino/uiapusb.h
+@@ -12,9 +12,9 @@
+ void uiapusb_begin(void);
+ 
+ #ifdef UIAP_GAMEPAD_HID
+-/* Main-loop only; publishes a complete latest state, not a transfer ACK.
+- * X/Y: -127..127 (-128 is clamped); bit 0 = button 1, bit 7 = button 8. */
+-void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons);
++#define UIAP_POWERA_INPUT 1
++// Main-loop publisher. The USB ISR sends coherent, complete eight-byte reports.
++void uiapgamepad_set_report(const uint8_t report[8]);
+ #elif defined(UIAP_COMPOSITE_HID)
+ /* KBD+Mouse モード: レポートセッター */
+ void uiapkbd_mouse_set(uint8_t buttons, int8_t x, int8_t y, int8_t wheel);

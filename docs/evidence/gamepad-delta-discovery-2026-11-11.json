@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "User-reported initial Delta discovery test of gamepad-manual firmware.",
+  "firmware": {
+    "mode": "gamepad-manual",
+    "bin_sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6"
+  },
+  "environment": {
+    "instructed_target": "iPhone",
+    "reported_device": "iPhone (model not restated in current test)",
+    "os_version": "iOS 26.6.2",
+    "delta_version": "1.7.3",
+    "note": "OS and Delta versions explicitly reported for this gamepad trial; iPhone model not inferred from earlier tests."
+  },
+  "observations": [
+    {
+      "source": "user_report",
+      "context": "Asked whether a new device such as UIAPduino Gamepad Probe appears under Delta Controllers / Player 1.",
+      "reply": "表示されません",
+      "result": "NOT_LISTED"
+    },
+    {
+      "source": "user_report",
+      "context": "iPhone Settings > General, with gamepad connected and both jumpers open.",
+      "reply": "ゲームコントローラの項目自体がない",
+      "result": "GAME_CONTROLLER_SETTINGS_ITEM_ABSENT"
+    }
+  ],
+  "assessment": {
+    "delta_discovery": "NOT_LISTED_USER_REPORTED",
+    "ios_usb_enumeration": "UNKNOWN",
+    "ios_game_controller_settings": "ITEM_ABSENT_USER_REPORTED",
+    "cause": "UNDETERMINED",
+    "mapping_and_gameplay": "NOT_REACHED",
+    "ipad": "CONTROLLER_NOT_FOUND_USER_REPORTED_SCREEN_DETAIL_UNSPECIFIED",
+    "adoption": "Apple/Delta compatibility gate not passed; SFC integration not started."
+  },
+  "next_step": "Mac comparison completed: IOHID target count 1, GameController count 0 in foreground diagnostic. Review HID control/transfer behavior before firmware changes; see linked evidence.",
+  "limitations": [
+    "No host-side USB trace from iPhone.",
+    "Mac HID Game Pad recognition does not establish iOS GameController or Delta support.",
+    "Do not conclude hardware incompatibility or a Delta bug from this observation alone."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  },
+  "ipad_comparison": {
+    "device": "iPad Air (M2), target in the agreed procedure",
+    "os_version": "iPadOS 26.5",
+    "delta_version": "2.0.1",
+    "firmware": "same gamepad-manual",
+    "user_reply": "ゲームコントローラーは見当たりません",
+    "version_reply": "iPadOS 26.5／Delta 2.0.1のまま",
+    "result": "CONTROLLER_NOT_FOUND_USER_REPORTED",
+    "scope_note": "The prompt asked about both Delta and system settings; the reply did not distinguish the two screens. Do not invent separate screen-specific outcomes."
+  },
+  "research": {
+    "sources": [
+      {
+        "url": "https://developer.apple.com/documentation/gamecontroller/discovering-game-controllers",
+        "finding": "Apple describes support for MFi controllers, console controllers and platform-specific input devices."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/apple/game-porting-toolkit/main/game-porting-skills/skills/using-game-controller/reference/profile-based-input.md",
+        "finding": "GameController profiles describe control layouts; these API profiles do not by themselves specify how arbitrary USB HID devices are admitted."
+      }
+    ],
+    "conclusion": "Generic Desktop/Game Pad usage and valid raw input reports do not establish recognition by Apple GameController. Current failure cause remains undetermined.",
+    "unproven": [
+      "iOS/iPadOS USB enumeration status",
+      "whether firmware USB request handling or HID layout needs changes",
+      "whether VID/PID-specific driver support is required for this device"
+    ],
+    "not_concluded": [
+      "MFi certification is universally required",
+      "Changing VID/PID alone will fix discovery",
+      "Delta 1.7.3 or 2.0.1 is defective"
+    ]
+  },
+  "mac_comparison": "gamepad-gamecontroller-discovery-2026-11-11.json"
+}

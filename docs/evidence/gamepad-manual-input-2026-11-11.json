@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Mac physical manual input: button 1 and X positive tested separately using user-operated jumpers.",
+  "firmware": {
+    "mode": "gamepad-manual",
+    "bin_bytes": 4096,
+    "sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6",
+    "upload_record": "gamepad-manual-upload-2026-11-11.json"
+  },
+  "setup": {
+    "controller": "SFC disconnected, spare board per user test request",
+    "host": "Mac",
+    "usb": "Normal connection retained; no reset or flash during capture",
+    "inputs": "7 (PC5) to GND: button 1; 8 (PC6) to GND: X positive"
+  },
+  "instruction": "Connect 7 to GND about 5 seconds, release and wait about 3 seconds; connect 8 to GND about 5 seconds, release. No screen operation required.",
+  "user_reply": "完了",
+  "capture": {
+    "command": ".local/bin/read_gamepad_hid 600",
+    "stopped_after_user_completion": true,
+    "exit_code": 0,
+    "api": "Non-exclusive IOHIDManager input report callbacks",
+    "usage_page": 1,
+    "usage": 5,
+    "sample_count": 7529,
+    "invalid": 0,
+    "first_sample_seconds": 0.006312,
+    "last_sample_seconds": 60.231652,
+    "maximum_callback_gap_seconds": 0.017642,
+    "transitions": [
+      {
+        "seconds": 0.006312,
+        "state": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 19.151,
+        "state": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "seconds": 25.511184,
+        "state": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 28.463915,
+        "state": [
+          127,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 35.775781,
+        "state": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "log_sha256": "bf3bd5aaf38100068d22658eeaddf661ddcab611862566cede2989646a32557c",
+    "reader_source_sha256": "2f5c5528f5e6fec5c69436ce3a5ca10bbd9b401368de812d4fb2230f274b33d0"
+  },
+  "results": [
+    {
+      "test": "Button 1 press/hold/release",
+      "pin": 7,
+      "held_seconds": 6.360184,
+      "unexpected_transitions": 0,
+      "returned_to_neutral": true,
+      "result": "PASS"
+    },
+    {
+      "test": "X positive press/hold/release",
+      "pin": 8,
+      "held_seconds": 7.311866,
+      "unexpected_transitions": 0,
+      "returned_to_neutral": true,
+      "result": "PASS"
+    }
+  ],
+  "final_state": {
+    "x": 0,
+    "y": 0,
+    "buttons": 0
+  },
+  "not_tested": [
+    "simultaneous inputs and partial release",
+    "30-second or longer holds",
+    "iPhone/iPad/Delta recognition and operation",
+    "SFC integration"
+  ],
+  "limitations": [
+    "Durations are host callback transition intervals, not electrical measurements.",
+    "Results cover one press/hold/release per input; no debounce or short-press guarantees inferred.",
+    "No claim of macOS GameController.framework or browser Gamepad API recognition."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false,
+    "raw_log": "Stored under ignored .local/logs only."
+  }
+}

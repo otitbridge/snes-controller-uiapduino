@@ -1,0 +1,61 @@
+--- a/cores/arduino/usb_config.h
++++ b/cores/arduino/usb_config.h
+@@ -34,24 +34,23 @@
+     0x09, 0x12, 0x04, 0xd0, 0x00, 0x01, 1, 2, 3, 1,
+ };
+ static const uint8_t gamepad_hid_desc[] = {
+-    0x05, 0x01,        // Usage Page: Generic Desktop
+-    0x09, 0x05,        // Usage: Game Pad
+-    0xa1, 0x01,        // Application collection (not Physical)
+-    0x09, 0x30,        // X
+-    0x09, 0x31,        // Y
+-    0x15, 0x81,        // Logical minimum -127
+-    0x25, 0x7f,        // Logical maximum 127
+-    0x75, 0x08,        // 8 bits per axis
+-    0x95, 0x02,        // 2 axes
+-    0x81, 0x02,        // Input: Data, Variable, Absolute
+-    0x05, 0x09,        // Usage Page: Button
+-    0x19, 0x01,        // Button 1
+-    0x29, 0x08,        // through Button 8
+-    0x15, 0x00,
+-    0x25, 0x01,
+-    0x75, 0x01,        // 1 bit per button
+-    0x95, 0x08,
+-    0x81, 0x02,
++    0x05, 0x01,        // Generic Desktop
++    0x09, 0x05,        // Game Pad
++    0xa1, 0x01,        // Application collection
++    0x15, 0x00, 0x25, 0x01, // Digital inputs: 0..1
++    0x09, 0x90,        // DPad Up
++    0x09, 0x91,        // DPad Down
++    0x09, 0x93,        // DPad Left
++    0x09, 0x92,        // DPad Right
++    0x75, 0x01, 0x95, 0x04, 0x81, 0x02,
++    0x95, 0x04, 0x81, 0x03, // Byte 0 high nibble: constant padding
++    0x05, 0x0c,        // Consumer
++    0x0a, 0x23, 0x02,  // AC Home
++    0x95, 0x01, 0x81, 0x02,
++    0x95, 0x07, 0x81, 0x03, // Byte 1 bits 1..7: constant padding
++    0x05, 0x09,        // Button
++    0x19, 0x01, 0x29, 0x08,
++    0x95, 0x08, 0x81, 0x02, // Byte 2: buttons 1..8
+     0xc0,
+ };
+ static const uint8_t config_descriptor[] = {
+--- a/cores/arduino/uiapusb.h
++++ b/cores/arduino/uiapusb.h
+@@ -15,6 +15,14 @@
+ /* Main-loop only; publishes a complete latest state, not a transfer ACK.
+  * X/Y: -127..127 (-128 is clamped); bit 0 = button 1, bit 7 = button 8. */
+ void uiapgamepad_set(int8_t x, int8_t y, uint8_t buttons);
++/* DPad comparison only: preserve the existing three-byte transport.
++ * Byte 0: Up, Down, Left, Right in bits 0..3; byte 1: Home; byte 2: buttons.
++ * Use this wrapper, not the legacy axis setter, with this descriptor. */
++#define UIAP_GAMEPAD_DPAD 1
++static inline void uiapgamepad_dpad_set(uint8_t directions, uint8_t buttons, uint8_t home) {
++    uiapgamepad_set((int8_t)(directions & 0x0f), home != 0, buttons);
++}
++
+ #elif defined(UIAP_COMPOSITE_HID)
+ /* KBD+Mouse モード: レポートセッター */
+ void uiapkbd_mouse_set(uint8_t buttons, int8_t x, int8_t y, int8_t wheel);

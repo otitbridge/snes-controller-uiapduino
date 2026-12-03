@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "status": "BUILT_AND_HOST_TESTED_NOT_UPLOADED",
+  "scope": "Separate transport candidate with unchanged device/report descriptors, pin mapping and sketch. Apple recognition not established.",
+  "candidate": {
+    "build_command": "bash scripts/build_gamepad.sh manual transport",
+    "bin": ".local/build/gamepad-transport-manual/gamepad_probe.ino.bin",
+    "size_bytes": 4744,
+    "sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008",
+    "cli_flash_bytes": 4584,
+    "static_ram_bytes": 168
+  },
+  "preserved_baselines": {
+    "gamepad-manual": {
+      "sha256": "8ce67fe76b3efccfdf6b4037817da5ba12b38faa4073e84aec1ab8b1caf3b4d6",
+      "size_bytes": 4096,
+      "rebuilt_matches_previous": true
+    },
+    "sfc-keyboard": {
+      "sha256": "43a82eb36c7df4d298dd01f6b25460117fab0207c9206382b5eeaf92379a9079",
+      "size_bytes": 5496,
+      "rebuilt_matches_previous": true
+    }
+  },
+  "core_manifest": {
+    "base_package": "UIAP_HID:ch32v@1.2.15",
+    "source_commit": "9471a150c9837c9055ef62ef759a1a593eddf1b1",
+    "patches": [
+      {
+        "path": "patches/uiap-1.2.15-gamepad.patch",
+        "sha256": "726e4862cdd4d4d8277e035633a40f22d0cb0a8b10db0f4885369133735cb69a"
+      },
+      {
+        "path": "patches/uiap-1.2.15-gamepad-transport.patch",
+        "sha256": "5dd1620cbfd26393bff3ed76c9b7967b0c494a2ab1c043bf08882be932c9248c"
+      }
+    ],
+    "unchanged_files": 727,
+    "changed_files": {
+      "boards.txt": {
+        "original_sha256": "8e8498cfb17a3309deae20e1ca63464509e529f9a9a36373dd076b8b98e41cc9",
+        "patched_sha256": "d381d7a04d7ee39134181b78e1e75bf74a72d28dbb80251ecc71fffa5f539566"
+      },
+      "cores/arduino/uiapusb.c": {
+        "original_sha256": "433239df8cb14219d0c633a2265e73d200e3aa4160ab4aee92fcbb683a7ade93",
+        "patched_sha256": "1143b3e8d974834d567c18cf7bceeef7d393e3291532a392a0c49c81b30cbdb3"
+      },
+      "cores/arduino/uiapusb.h": {
+        "original_sha256": "1f891b6ebae695a52c1335037be16540a61a24417734f1368665622d7d4bf528",
+        "patched_sha256": "b05200a1c18f962af85029c407ca27c1fea31aa34149f761e08da27e52fefe73"
+      },
+      "cores/arduino/usb_config.h": {
+        "original_sha256": "ddbdd13c53ad3b81aaa75095f88d4230cea667927c566772d3aacdfd4fbc0993",
+        "patched_sha256": "671f805cc26cac353c0aa6d3f6bb05c3bd06f9822032cf878b2b9c65df4940b0"
+      }
+    }
+  },
+  "source_sha256": {
+    "patches/uiap-1.2.15-gamepad-transport.patch": "5dd1620cbfd26393bff3ed76c9b7967b0c494a2ab1c043bf08882be932c9248c",
+    "scripts/build_gamepad.sh": "091a10e4cf9ad77c2d567b199e62117ba449ae6e1be8ae5508f894ea2492977b",
+    "scripts/prepare_gamepad_core.py": "8b71e20ba3c85bf1e4c83a564200d3e9ef31ad260136ea6ae888ea6fc64645c7",
+    "scripts/prepare_sfc_core.py": "a7a236498a16ff35199c0f3c1832476f96544f1e3c68481eb4a9944002692ef5",
+    "tests/test_gamepad_transport.py": "ae31b5ac51080f70e2431d0609a48deb5ff5c31cf68830f784f9d5f614245109",
+    "tests/gamepad_transport_test.c": "e41aa50684a3ecf10a933c6eba50070cefd3ed0db0c86c4f2feecfd3d2aa56ce"
+  },
+  "checks": [
+    {
+      "command": "python3 tests/test_gamepad_transport.py",
+      "result": "PASS",
+      "log": ".local/logs/gamepad-transport-test-2026-11-11.log",
+      "log_sha256": "e5dab1782c24aa1c2978137cfc951284c00fee5a6a69a003caf1da934fed9703"
+    },
+    {
+      "command": "SNES_HOST_SANITIZERS=1 python3 tests/test_gamepad_transport.py",
+      "result": "PASS",
+      "log": ".local/logs/gamepad-transport-sanitizers-2026-11-11.log",
+      "log_sha256": "e5dab1782c24aa1c2978137cfc951284c00fee5a6a69a003caf1da934fed9703"
+    },
+    {
+      "command": "python3 tests/test_gamepad.py",
+      "result": "PASS",
+      "log": ".local/logs/gamepad-baseline-regression-2026-11-11.log",
+      "log_sha256": "4303d1b417413ecebf8a248822615d28d9f8ceda78dd154becf457c34d8cb2fe"
+    },
+    {
+      "command": "bash tests/run_host_tests.sh",
+      "result": "PASS",
+      "log": ".local/logs/gamepad-stage-host-regression-2026-11-11.log",
+      "log_sha256": "1f4c021f8976c0cdc756f8d4ba29c7c3113b88526e6aa9713b526df3f182a0f3"
+    }
+  ],
+  "verified_behaviors": [
+    "Immutable interrupt packet until ACK; retry preserves payload and DATA toggle despite setter updates and EP0 GET_REPORT.",
+    "NAK when unchanged after ACK; initial report after configuration and state changes still sent.",
+    "GET_IDLE/SET_IDLE: default zero, all 255 nonzero rates, timer wrap, near-expiry rate change.",
+    "Reconfiguration clears EP1 transaction and idle state.",
+    "Invalid idle/report and non-boot protocol requests STALL on control IN/status IN.",
+    "65536 input states with simulated ISR reads between setter statements.",
+    "Descriptors unchanged; rv003usb.c/.S/.h unchanged."
+  ],
+  "limitations": [
+    "No hardware upload or input test of this candidate yet.",
+    "No evidence that these changes fix Apple GameController enumeration.",
+    "Host tests model ACK toggle updates; they do not measure USB electrical timing or ACK reception.",
+    "Other standard requests and upstream request classification remain incomplete; not a full USB/HID compliance claim.",
+    "No known-compatible controller positive control available.",
+    "Long suspend/resume and callback timing need physical verification."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

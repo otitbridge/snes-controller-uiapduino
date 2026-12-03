@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-11",
+  "branch": "feature/usb-gamepad",
+  "scope": "Transport candidate upload, readback verification and Mac discovery; subsequent physical input results stored separately.",
+  "firmware": {
+    "mode": "gamepad-transport-manual",
+    "size_bytes": 4744,
+    "sha256": "40b9e1a135da6e6ff7b0c606caaca9ca5ab33f8c750d7221470727f5c6af7008"
+  },
+  "target": {
+    "USB Product Name": "32V003",
+    "idVendor": 4617,
+    "idProduct": 47107,
+    "bcdDevice": 321
+  },
+  "readback": {
+    "verified": true,
+    "bytes": 4800,
+    "uploader_exit_code": 0,
+    "bootloader_written": false
+  },
+  "application": {
+    "observed_at": "2026-11-11T15:16:13.645112+09:00",
+    "devices": [
+      {
+        "USB Product Name": "UIAPduino Gamepad Probe",
+        "idVendor": 4617,
+        "idProduct": 53252,
+        "bcdDevice": 256
+      }
+    ],
+    "same_usb_location_as_bootloader": true
+  },
+  "mac_gamecontroller": {
+    "method": "python3 scripts/inspect_gamecontroller.py, 10 foreground polls",
+    "polls": [
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      },
+      {
+        "application_active": true,
+        "event": "poll",
+        "gc_controllers": [],
+        "target_iohid_count": 1
+      }
+    ],
+    "target_iohid_count_all_polls": 1,
+    "gamecontroller_count_all_polls": 0,
+    "diagnostic_exit_code": 0,
+    "assessment": "No enumeration improvement on this Mac versus baseline; cause remains undetermined."
+  },
+  "physical_input": "PASS_SINGLE_INPUT_SEE_gamepad-transport-input-2026-11-11.json",
+  "local_logs": {
+    ".local/logs/gamepad-transport-manual-upload-2026-11-11-01.json": "83bdbd5e6c3bca962fb1c843c114930da1339722819f9035ef32842d2e4ee92b",
+    ".local/logs/gamepad-transport-gamecontroller-2026-11-11-01.jsonl": "e73d6efc9208377f84d6258dffe5cb0794d5dd2118a151cd7a3efdd777a0670a"
+  },
+  "limitations": [
+    "No known-compatible controller positive control.",
+    "No iPhone/iPad discovery test of this candidate yet.",
+    "Physical input/hold/release and USB wire timing not established by this discovery check."
+  ],
+  "publication": {
+    "absolute_home_paths": false,
+    "device_unique_identifiers": false
+  }
+}

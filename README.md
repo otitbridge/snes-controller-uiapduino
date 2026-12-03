@@ -5,6 +5,15 @@ UIAPduino（税込290円）とUSB-Cケーブル（税込110円）の合計税込
 
 USBから給電するため、電池やBluetoothのペアリングは不要です。内蔵した構成で入力・再接続・30分連続使用を確認しています。対応を確認した端末は [確認環境](#確認した環境と範囲)、接続時やロック時の注意点は [既知の制約](#既知の制約と使い方) を参照してください。
 
+UIAPduino V1.4では、接続するコントローラーに合わせてUSBゲームパッド版を書き込めます。
+
+| コントローラー | USB機器名 | 実機で確認したこと |
+| --- | --- | --- |
+| SNES | `SNES Switch Wired` | iPhoneのDeltaでプレイヤー1に選択し、ゲーム内で十字キーとA・Bを確認。[SNES版の手順](docs/development/gamepad-powera.md) |
+| N64 | `N64 Switch Wired` | Macで14ボタン、スティックの傾き、N64側の抜き差し後の復帰を確認。iPhoneのDeltaでプレイヤー1に選択し、N64標準割り当てで『スマブラ』の操作を確認。[N64版の配線と手順](docs/development/n64-joybus.md) |
+
+以下はキーボード版の手順です。
+
 ## はじめに
 
 [![USB-Cケーブルを備えたSFCコントローラーの完成外観](docs/images/controller-exterior.jpg)](https://x.com/ot_it_bridge/status/2120432280246391145)
