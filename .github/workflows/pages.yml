@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - _site/sfc/index.html
       - _site/n64/index.html
       - tests/sfc_keyboard_probe.html
       - .github/workflows/pages.yml

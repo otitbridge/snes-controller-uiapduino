@@ -9,7 +9,9 @@ UIAPduino V1.4を使って、純正のSNES（スーパーファミコン／SFC�
 
 ゲームパッド版のBINは公開準備中です。現在はmacOSでソースからビルドできます。[ビルド・書き込み・Delta設定](docs/getting-started.md)
 
-## N64の入力をブラウザで確認する
+## コントローラーの入力をブラウザで確認する
+
+SFC版では赤いAを押して離すと、図で押下と解放を確認できます。十字キーを含む12入力に対応しています。[SFCゲームパッド入力テストを開く](https://otitbridge.github.io/snes-controller-uiapduino/sfc/)
 
 ゲームパッド版を接続したiPhoneのSafariでテスト画面を開き、青いAボタンを押して離します。N64の図でボタンの押下と解放を、3Dスティックの位置とX・Yの数値で傾きを確認できます。[N64入力テストを開く](https://otitbridge.github.io/snes-controller-uiapduino/n64/)
 

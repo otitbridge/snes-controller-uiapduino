@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SFC 入力テスト | UIAPduino</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #192e33; background: #f3f6f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 44rem); margin: 0 auto; padding: clamp(16px, 4vw, 32px); }
+header, .readouts, summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.04em; }
+#status { flex-shrink: 0; padding: .25em .8em; border: 1px solid #b4c4c3; border-radius: 2em; font-size: .85rem; }
+#status[data-connected="true"] { background: #d1f2de; border-color: #75af93; color: #14513c; }
+#message { margin: .5rem 0 1rem; color: #475d60; overflow-wrap: anywhere; }
+.panel { overflow: hidden; border: 1px solid #b6c5c4; border-radius: 16px; background: white; }
+.stage { padding: 2% 1%; background-color: #26393d; background-image: radial-gradient(#40565a 1px, transparent 1px); background-size: 14px 14px; }
+#controller { display:block; width:100%; height:auto; margin:0; }
+#controller .control { stroke:#484b53; stroke-width:3; }
+#controller .control.held { stroke:#087b40; stroke-width:8; filter:drop-shadow(0 0 6px #39cc79); }
+#controller .control.held .surface { fill:#a5f5bd; }
+#controller text { font-family:system-ui,sans-serif; text-anchor:middle; stroke:none; fill:#242832; }
+#controller .button-letter { fill:white; font-size:25px; font-weight:bold; }
+#controller .held .button-letter { fill:#133b24; }
+#controller .small-label { font-size:15px; font-weight:bold; }
+#controller .arrow { fill:#c2c5cc; stroke:none; }
+#controller .held .arrow { fill:#133b24; }
+.readouts { align-items: flex-start; padding: .9rem 1rem; }
+.readouts small { display: block; color: #4b6061; margin-bottom: .25em; }
+#held { font-weight: 700; overflow-wrap: anywhere; }
+details { margin: .8rem 0; padding: .6rem 1rem; background: #fff; border: 1px solid #c6d2cf; border-radius: 12px; }
+summary { cursor: pointer; padding: .2rem 0; font-weight: 600; }
+summary::after { content: "▾"; } details[open] summary::after { content: "▴"; }
+#count { margin-left: auto; font-variant-numeric: tabular-nums; }
+#remaining { font-size: .9rem; }
+button { background: #fff; border: 1px solid #889d9c; border-radius: 6px; font: inherit; padding: .35em .75em; cursor: pointer; }
+footer { margin-top: 1.1rem; font-size: .85rem; } a { color: #225955; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>SFC 入力テスト</h1><span id="status" role="status">接続待ち</span></header>
+  <p id="message">SFCをUSB接続し、物理Aボタンを押して離してください。</p>
+  <noscript>入力を表示するにはJavaScriptを有効にしてください。</noscript>
+  <div class="panel">
+    <div class="stage" aria-hidden="true">
+<svg id="controller" viewBox="0 0 760 340" role="img" aria-labelledby="controller-title controller-description">
+    <title id="controller-title">SFCコントローラーの入力状態</title>
+    <desc id="controller-description">左に十字キー、中央にSELECTとSTART、右に上からX・左右にYとA・下にB、上部にLとR。押下中のボタンは緑の太い枠で表示します。</desc>
+    <g class="control" data-button="4" data-name="L"><rect class="surface" x="68" y="22" width="190" height="48" rx="18" fill="#afb4bd"/><text x="163" y="53" class="small-label">L</text></g>
+    <g class="control" data-button="5" data-name="R"><rect class="surface" x="502" y="22" width="190" height="48" rx="18" fill="#afb4bd"/><text x="597" y="53" class="small-label">R</text></g>
+    <path d="M150 57 H610 C691 57 744 111 744 190 C744 273 699 321 625 321 C569 321 530 292 492 282 H268 C230 292 191 321 135 321 C61 321 16 273 16 190 C16 111 69 57 150 57Z" fill="#dedfe3" stroke="#969ca7" stroke-width="4"/>
+    <circle cx="166" cy="189" r="91" fill="#c8cbd2"/>
+    <ellipse cx="590" cy="189" rx="114" ry="113" fill="#7e8490"/>
+    <text x="380" y="108" font-size="19" font-weight="bold" letter-spacing="2">SFC INPUT TEST</text>
+    <rect x="144" y="167" width="44" height="44" fill="#333841"/>
+    <g class="control" data-button="12" data-name="十字↑"><path class="surface" d="M145 167 V119 Q145 115 149 115 H183 Q187 115 187 119 V167Z" fill="#333841"/><path class="arrow" d="M166 129 L155 144 H177Z"/></g>
+    <g class="control" data-button="13" data-name="十字↓"><path class="surface" d="M145 211 V259 Q145 263 149 263 H183 Q187 263 187 259 V211Z" fill="#333841"/><path class="arrow" d="M166 249 L155 234 H177Z"/></g>
+    <g class="control" data-button="14" data-name="十字←"><path class="surface" d="M144 168 H96 Q92 168 92 172 V206 Q92 210 96 210 H144Z" fill="#333841"/><path class="arrow" d="M105 189 L120 178 V200Z"/></g>
+    <g class="control" data-button="15" data-name="十字→"><path class="surface" d="M188 168 H236 Q240 168 240 172 V206 Q240 210 236 210 H188Z" fill="#333841"/><path class="arrow" d="M227 189 L212 178 V200Z"/></g>
+    <g class="control" data-button="6" data-name="SELECT"><rect class="surface" x="290" y="203" width="67" height="23" rx="11" transform="rotate(-32 323 215)" fill="#525761"/></g>
+    <g class="control" data-button="7" data-name="START"><rect class="surface" x="387" y="203" width="67" height="23" rx="11" transform="rotate(-32 420 215)" fill="#525761"/></g>
+    <text class="small-label" x="323" y="258">SELECT</text><text class="small-label" x="420" y="258">START</text>
+    <g class="control" data-button="2" data-name="X"><circle class="surface" cx="590" cy="121" r="29" fill="#225bbd"/><text class="button-letter" x="590" y="130">X</text></g>
+    <g class="control" data-button="3" data-name="Y"><circle class="surface" cx="522" cy="189" r="29" fill="#167655"/><text class="button-letter" x="522" y="198">Y</text></g>
+    <g class="control" data-button="0" data-name="A"><circle class="surface" cx="658" cy="189" r="29" fill="#b63842"/><text class="button-letter" x="658" y="198">A</text></g>
+    <g class="control" data-button="1" data-name="B"><circle class="surface" cx="590" cy="257" r="29" fill="#edc840"/><text x="590" y="266" font-size="25" font-weight="bold">B</text></g>
+  </svg>
+    </div>
+    <div class="readouts">
+      <div><small>押下中</small><span id="held">—</span></div>
+    </div>
+  </div>
+  <details>
+    <summary>押して離した入力 <span id="count">0 / 12</span></summary>
+    <p id="remaining"></p>
+    <button id="reset" type="button">確認をリセット</button>
+  </details>
+  <footer><a href="https://github.com/otitbridge/snes-controller-uiapduino/blob/main/docs/development/gamepad-powera.md">SFC版の入力仕様</a></footer>
+</main>
+<script>
+'use strict';
+
+const statusText = document.querySelector('#status');
+const message = document.querySelector('#message');
+const heldText = document.querySelector('#held');
+const count = document.querySelector('#count');
+const remaining = document.querySelector('#remaining');
+const controls = [...document.querySelectorAll('[data-button]')];
+const held = new Set();
+const checked = new Set();
+let source = '';
+
+function write(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function showProgress() {
+  const missing = controls.map(key => key.dataset.name).filter(name => !checked.has(name));
+  write(count, checked.size + ' / ' + controls.length);
+  write(remaining, missing.length ? '未確認　' + missing.join('・') : '全12入力の押下と解放を確認しました。');
+}
+
+function clearLiveInput() {
+  held.clear();
+  for (const key of controls) key.classList.remove('held');
+  write(heldText, '—');
+}
+
+function unavailable(label, detail) {
+  if (statusText.dataset.connected === 'true') {
+    clearLiveInput();
+    statusText.dataset.connected = 'false';
+  }
+  write(statusText, label);
+  write(message, detail);
+}
+
+function render(pad) {
+  const id = pad.index + '/' + pad.id;
+  if (source !== id) {
+    clearLiveInput();
+    checked.clear();
+    showProgress();
+    source = id;
+  }
+  if (statusText.dataset.connected !== 'true') {
+    statusText.dataset.connected = 'true';
+  }
+  write(statusText, '入力受付中');
+  write(message, pad.id || '標準ゲームパッド');
+
+  let completed = false;
+  for (const key of controls) {
+    const {name, button} = key.dataset;
+    const down = pad.buttons[button].pressed;
+    if (down === held.has(name)) continue;
+    key.classList.toggle('held', down);
+    if (down) {
+      held.add(name);
+    } else {
+      held.delete(name);
+      checked.add(name);
+      completed = true;
+    }
+  }
+  if (completed) showProgress();
+  write(heldText, held.size ? [...held].join(' ＋ ') : '全解放');
+}
+
+function poll() {
+  if (document.hidden) return;
+  let devices;
+  try {
+    devices = Array.from(navigator.getGamepads()).filter(pad => pad && pad.connected);
+  } catch (error) {
+    unavailable('読み取りエラー', 'Safariでこのページを直接開き直してください。' + error.name);
+    return;
+  }
+  const sfc = devices.find(pad => /SNES Switch Wired/i.test(pad.id));
+  // Some browsers use a generic name. Display the actual ID of a lone controller.
+  const pad = sfc || (devices.length === 1 ? devices[0] : null);
+  if (!devices.length) {
+    unavailable('検出 0台', 'SFCをUSB接続し、物理Aボタンを押して離してください。');
+  } else if (!pad) {
+    unavailable('複数台を検出', 'SFC版を1台だけ接続してください。');
+  } else if (pad.mapping !== 'standard' || pad.buttons.length < 16 || /N64 Switch Wired/i.test(pad.id)) {
+    unavailable('機器を検出', (pad.id || 'ゲームパッド') + '　SFC版の標準割り当てを確認できません。');
+  } else {
+    render(pad);
+  }
+}
+
+document.querySelector('#reset').addEventListener('click', () => {
+  checked.clear();
+  showProgress();
+});
+showProgress();
+
+if (!window.isSecureContext) {
+  unavailable('HTTPSが必要', 'このページをHTTPSで開いてください。');
+} else if (typeof navigator.getGamepads !== 'function') {
+  unavailable('API未対応', 'このブラウザではGamepad APIを使用できません。');
+} else {
+  // Start polling immediately, including while empty. Safari may already have a pad.
+  function frame() {
+    poll();
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) unavailable('一時停止', '画面を前面にすると測定を再開します。');
+  });
+  frame();
+}
+</script>
+</body>
+</html>

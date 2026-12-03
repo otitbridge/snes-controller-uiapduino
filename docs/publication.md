@@ -8,6 +8,7 @@
 | 配線、書き込み、iPhoneのDelta設定 | [導入手順](getting-started.md) |
 | macOSでのビルド | [ビルド詳細](build.md) |
 | 配布予定のBINとハッシュ | [ゲームパッド版の配布対象](../releases/README.md#ゲームパッド版の配布対象) |
+| SafariでSFCのゲームパッド入力を確認 | [SFC入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/sfc/) |
 | SafariでN64の入力を確認 | [N64入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/n64/) |
 | 実機で確認した入力とゲーム操作 | [SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md) |
 
@@ -44,9 +45,9 @@
 
 ## 入力確認画面の公開方法
 
-GitHub Pagesのルートには[旧SNESキーボード用の画面](../tests/sfc_keyboard_probe.html)、`/n64/` には[USBゲームパッド用のN64画面](../_site/n64/index.html)を配置します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
+GitHub Pagesのルートには[旧SNESキーボード用の画面](../tests/sfc_keyboard_probe.html)、`/sfc/` には[SFCゲームパッド用の画面](../_site/sfc/index.html)、`/n64/` には[USBゲームパッド用のN64画面](../_site/n64/index.html)を配置します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
 
-[公開ワークフロー](../.github/workflows/pages.yml) は、N64画面・旧キーボード画面・ワークフローのいずれかを `main` で更新すると、両画面を公開します。`build` が配信用ファイルを1回アップロードし、完了後に `deploy` が配信します。配信が失敗したときは60秒待って同じファイルで1回再試行します。
+[公開ワークフロー](../.github/workflows/pages.yml) は、SFC画面・N64画面・旧キーボード画面・ワークフローのいずれかを `main` で更新すると、3つの画面を公開します。`build` が配信用ファイルを1回アップロードし、完了後に `deploy` が配信します。配信が失敗したときは60秒待って同じファイルで1回再試行します。
 
 手動で公開する場合は、GitHubの「Actions → Publish controller probes → Run workflow」で `main` を選びます。リポジトリのSettings → Pages → Build and deployment → Sourceは「GitHub Actions」を使用します。[GitHub公式の設定手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) を参照してください。
 
