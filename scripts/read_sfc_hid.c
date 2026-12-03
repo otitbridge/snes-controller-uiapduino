@@ -12,8 +12,10 @@
 static volatile sig_atomic_t stopping;
 static unsigned long samples, invalid;
 static double started;
+#ifndef UIAP_N64_PROBE
 static const char* names[] = {"B","Y","SELECT","START","UP","DOWN",
                               "LEFT","RIGHT","A","X","L","R"};
+#endif
 static double seconds(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -25,6 +27,27 @@ static void input_report(void* context, IOReturn result, void* sender,
                          IOHIDReportType type, uint32_t report_id,
                          uint8_t* report, CFIndex length) {
     (void)context; (void)sender;
+#ifdef UIAP_N64_PROBE
+    if (!result && type == kIOHIDReportTypeInput && !report_id && length == 8 &&
+        report[0] >= 0xd4 && report[0] <= 0xd6 && report[2] < 96) {
+        ++samples;
+        printf("timing %u %u %u %02x%02x%02x%02x%02x\n", report[1], report[2],
+               report[0] - 0xd4, report[3], report[4], report[5], report[6], report[7]);
+        return;
+    }
+    if (result || type != kIOHIDReportTypeInput || report_id || length != 8 ||
+        report[0] != 'N' || report[3] > 10 ||
+        (report[1] != '6' && report[1] != 'W' && report[1] != 'P' && report[1] != 'U')) {
+        ++invalid;
+        stopping = 1;
+        return;
+    }
+    ++samples;
+    if (report[1] == 'W') return;
+    printf("%.4f phase=%c seq=%u status=%u raw=%02x%02x%02x%02x X=%d Y=%d\n",
+           seconds() - started, report[1], report[2], report[3], report[4], report[5],
+           report[6], report[7], (int8_t)report[6], (int8_t)report[7]);
+#else
     if (result != kIOReturnSuccess || type != kIOHIDReportTypeInput ||
         report_id != 0 || length != 8 || report[0] != 'S' ||
         report[1] != 'F' || report[2] != 1) {
@@ -49,6 +72,7 @@ static void input_report(void* context, IOReturn result, void* sender,
     for (unsigned bit = 0; bit < 12; ++bit)
         if (pressed & (1U << bit)) printf("%s\"%s\"", count++ ? "," : "", names[bit]);
     puts("]}");
+#endif
 }
 
 static void match_number(CFMutableDictionaryRef matching, CFStringRef key, int value) {
@@ -72,6 +96,9 @@ int main(int argc, char** argv) {
     match_number(matching, CFSTR(kIOHIDProductIDKey), 0xD004);
     match_number(matching, CFSTR(kIOHIDPrimaryUsagePageKey), 0xFF00);
     match_number(matching, CFSTR(kIOHIDPrimaryUsageKey), 1);
+#ifdef UIAP_N64_PROBE
+    CFDictionarySetValue(matching, CFSTR(kIOHIDProductKey), CFSTR("UIAPduino KBD+Mouse+Web"));
+#endif
     IOHIDManagerSetDeviceMatching(manager, matching);
     CFRelease(matching);
     CFSetRef devices = IOHIDManagerCopyDevices(manager);
