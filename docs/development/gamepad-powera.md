@@ -26,4 +26,4 @@ UIAPduinoは既存のrv003usbの割り込み処理、ACK再送、GET_REPORTを�
 
 Macでは A → B → X → Y → L → R → SELECT → START → 上 → 下 → 左 → 右の順で操作し、12回の押下と12回の解放が一致した。十字キーのHID値は順に `0, 4, 6, 2`、解放時は `8`。全24状態で4軸は中央だった。ホスト上では `c++ -std=c++11 tests/sfc_gamepad_test.cpp -o /tmp/sfc-gamepad-test && /tmp/sfc-gamepad-test` で12入力の全4,096通りの変換を確認できる。
 
-DeltaのSNESタイトルで、標準割り当てのX・Y・L・R・SELECT・STARTがゲーム内でそれぞれ意図した動作になるかは未確認。
+DeltaのSNESタイトルで標準割り当てのX・Y・L・R・SELECT・STARTを確認する実機試験は、2026-12-03に保留とした。

@@ -149,6 +149,10 @@ clang -std=c11 -Wall -Wextra -Werror scripts/read_keyboard_hid.c -framework IOKi
 
 SNESを配線したV1.4では `bash scripts/build_gamepad.sh sfc powera` を実行します。USB認識だけを試す予備基板には `neutral powera` を使います。[書き込み対象のBINと実機結果](development/gamepad-powera.md)を参照してください。
 
+## 有線N64ゲームパッド試作版
+
+N64用に配線した予備V1.4で `bash scripts/build_gamepad.sh n64 powera` を使う。書き込み対象は `.local/build/gamepad-powera-n64/n64_probe.ino.bin`。N64の配線、Macでの測定手順、確認済みの入力は[N64の検証記録](development/n64-joybus.md)を参照。
+
 ## 以前のゲームパッド比較版
 
 `feature/usb-gamepad` では、別スケッチ・別コアコピーで最小ゲームパッドをビルドできます。

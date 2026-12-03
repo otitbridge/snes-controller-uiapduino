@@ -2,6 +2,20 @@
 #include <Arduino.h>
 #include "joybus.h"
 
+#ifdef UIAP_N64_GAMEPAD
+extern "C" void n64PublishNeutral(void);
+extern "C" void n64GamepadPoll(void);
+
+void setup() {
+  joybusBegin();
+  n64PublishNeutral();
+  uiapusb_begin();
+}
+
+void loop() {
+  n64GamepadPoll();
+}
+#else
 #if !defined(UIAP_WEBHID) || !defined(UIAP_COMPOSITE_HID)
 #error "Build the N64 probe for the diagnostic vendor HID interface (usb=kbdweb)."
 #endif
@@ -74,3 +88,4 @@ void loop() {
 #endif
   delay(11);
 }
+#endif

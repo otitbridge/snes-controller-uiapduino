@@ -23,6 +23,18 @@ static void input_report(void* context, IOReturn result, void* sender,
                          IOHIDReportType type, uint32_t report_id,
                          uint8_t* report, CFIndex length) {
     (void)context; (void)sender;
+#ifdef UIAP_N64_POWERA_REPORT
+    if (result || type != kIOHIDReportTypeInput || report_id || length != 8 ||
+        report[2] > 8 || report[7]) {
+        ++invalid;
+        stopping = 1;
+        return;
+    }
+    ++samples;
+    printf("%.6f buttons=%04x hat=%u lx=%u ly=%u rx=%u ry=%u\n",
+           seconds() - started, report[0] | (report[1] << 8), report[2],
+           report[3], report[4], report[5], report[6]);
+#else
     if (result != kIOReturnSuccess || type != kIOHIDReportTypeInput ||
         report_id != 0 || length != 3 ||
 #ifdef UIAP_DPAD_REPORT
@@ -44,6 +56,7 @@ static void input_report(void* context, IOReturn result, void* sender,
 #endif
            seconds() - started, (int)(int8_t)report[0], (int)(int8_t)report[1],
            (unsigned)report[2]);
+#endif
 }
 
 static void match_number(CFMutableDictionaryRef matching, CFStringRef key, int value) {
@@ -63,8 +76,14 @@ int main(int argc, char** argv) {
     IOHIDManagerRef manager = IOHIDManagerCreate(NULL, kIOHIDOptionsTypeNone);
     CFMutableDictionaryRef matching = CFDictionaryCreateMutable(
         NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+#ifdef UIAP_N64_POWERA_REPORT
+    match_number(matching, CFSTR(kIOHIDVendorIDKey), 0x20d6);
+    match_number(matching, CFSTR(kIOHIDProductIDKey), 0xa711);
+    CFDictionarySetValue(matching, CFSTR(kIOHIDProductKey), CFSTR("N64 Switch Wired"));
+#else
     match_number(matching, CFSTR(kIOHIDVendorIDKey), 0x1209);
     match_number(matching, CFSTR(kIOHIDProductIDKey), 0xD004);
+#endif
     match_number(matching, CFSTR(kIOHIDPrimaryUsagePageKey), 1);
     match_number(matching, CFSTR(kIOHIDPrimaryUsageKey), 5);
     IOHIDManagerSetDeviceMatching(manager, matching);
@@ -88,7 +107,27 @@ int main(int argc, char** argv) {
     started = seconds();
     IOHIDManagerRegisterInputReportCallback(manager, input_report, NULL);
     IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+#ifdef UIAP_N64_POWERA_REPORT
+    // EP1 can be idle indefinitely; read one snapshot before waiting for changes.
+    CFSetRef opened = IOHIDManagerCopyDevices(manager);
+    if (!opened || CFSetGetCount(opened) != 1) return 3;
+    const void *device;
+    CFSetGetValues(opened, &device);
+    uint8_t raw[8];
+    CFIndex length = sizeof(raw);
+    IOReturn snapshot = IOHIDDeviceGetReport((IOHIDDeviceRef)device,
+        kIOHIDReportTypeInput, 0, raw, &length);
+    CFRelease(opened);
+    if (snapshot || length != 8) {
+        fprintf(stderr, "GET_REPORT failed: %08x, length %ld\n", (unsigned)snapshot, (long)length);
+        return 5;
+    }
+    printf("snapshot=");
+    for (unsigned i = 0; i < 8; ++i) printf("%02x", raw[i]);
+    puts("\nready");
+#else
     puts("{\"event\":\"ready\",\"vid\":4617,\"pid\":53252,\"usage_page\":1,\"usage\":5}");
+#endif
     while (!stopping && seconds() - started < (double)duration)
         CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.25, false);
     IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);

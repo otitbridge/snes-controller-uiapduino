@@ -5,7 +5,14 @@ UIAPduino（税込290円）とUSB-Cケーブル（税込110円）の合計税込
 
 USBから給電するため、電池やBluetoothのペアリングは不要です。内蔵した構成で入力・再接続・30分連続使用を確認しています。対応を確認した端末は [確認環境](#確認した環境と範囲)、接続時やロック時の注意点は [既知の制約](#既知の制約と使い方) を参照してください。
 
-このブランチには **USBゲームパッド版** もあります。SNESを配線したUIAPduino V1.4は、iPhoneのDeltaで `SNES Switch Wired` としてプレイヤー1に選択でき、実ゲームで十字キーとA・Bが動作しました。ゲームパッド版の導入には[専用のビルド手順と検証結果](docs/development/gamepad-powera.md)を使用してください。以下はキーボード版の手順です。
+UIAPduino V1.4では、接続するコントローラーに合わせてUSBゲームパッド版を書き込めます。
+
+| コントローラー | USB機器名 | 実機で確認したこと |
+| --- | --- | --- |
+| SNES | `SNES Switch Wired` | iPhoneのDeltaでプレイヤー1に選択し、ゲーム内で十字キーとA・Bを確認。[SNES版の手順](docs/development/gamepad-powera.md) |
+| N64 | `N64 Switch Wired` | Macで14ボタン、スティックの傾き、N64側の抜き差し後の復帰を確認。iPhoneでの検証は次の工程。[N64版の配線と手順](docs/development/n64-joybus.md) |
+
+以下はキーボード版の手順です。
 
 ## はじめに
 

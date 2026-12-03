@@ -1,6 +1,6 @@
 --- a/cores/arduino/usb_config.h
 +++ b/cores/arduino/usb_config.h
-@@ -30,39 +30,29 @@
+@@ -30,39 +30,34 @@
  #ifdef INSTANCE_DESCRIPTORS
  static const uint8_t device_descriptor[] = {
      18, 1, 0x10, 0x01, 0, 0, 0, 8,
@@ -50,8 +50,13 @@
  #define STR_MANUFACTURER u"UIAP"
 -#define STR_PRODUCT      u"UIAPduino Gamepad Probe"
 -#define STR_SERIAL       u"GPTEST000"
++#ifdef UIAP_N64_GAMEPAD
++#define STR_PRODUCT      u"N64 Switch Wired"
++#define STR_SERIAL       u"UIAPN6401"
++#else
 +#define STR_PRODUCT      u"SNES Switch Wired"
 +#define STR_SERIAL       u"UIAPSNES01"
++#endif
  struct usb_string_descriptor_struct {
      uint8_t bLength;
      uint8_t bDescriptorType;
