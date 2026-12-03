@@ -1,9 +1,10 @@
-name: Publish keyboard probe
+name: Publish controller probes
 
 on:
   push:
     branches: [main]
     paths:
+      - _site/n64/index.html
       - tests/sfc_keyboard_probe.html
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -16,27 +17,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      pages: read
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
-      - name: Prepare standalone test page
+      - uses: actions/configure-pages@v6
+      - name: Prepare controller test pages
         run: |
           mkdir -p _site
           cp tests/sfc_keyboard_probe.html _site/index.html
           touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before retrying the same artifact
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - name: Retry deployment
+        if: steps.deployment.outcome == 'failure'
+        id: retry
+        uses: actions/deploy-pages@v5

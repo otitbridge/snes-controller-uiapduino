@@ -46,7 +46,9 @@
 
 GitHub Pagesのルートには[旧SNESキーボード用の画面](../tests/sfc_keyboard_probe.html)、`/n64/` には[USBゲームパッド用のN64画面](../_site/n64/index.html)を配置します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
 
-[公開ワークフロー](../.github/workflows/pages.yml) は `_site/` 全体を配信します。旧キーボード画面またはワークフローを `main` で更新すると自動で配信されます。N64画面だけを更新した場合は、変更を `main` に反映した後、GitHubの「Actions → Publish keyboard probe → Run workflow」で `main` を選んで公開してください。リポジトリのSettings → Pages → Build and deployment → Sourceは「GitHub Actions」を使用します。[GitHub公式の設定手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) を参照してください。
+[公開ワークフロー](../.github/workflows/pages.yml) は、N64画面・旧キーボード画面・ワークフローのいずれかを `main` で更新すると、両画面を公開します。`build` が配信用ファイルを1回アップロードし、完了後に `deploy` が配信します。配信が失敗したときは60秒待って同じファイルで1回再試行します。
+
+手動で公開する場合は、GitHubの「Actions → Publish controller probes → Run workflow」で `main` を選びます。リポジトリのSettings → Pages → Build and deployment → Sourceは「GitHub Actions」を使用します。[GitHub公式の設定手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) を参照してください。
 
 N64画面はページを前面にしている間、Gamepad APIからボタンと軸を読み取ります。押下と解放を観測した入力の件数はページ内に保持します。
 
