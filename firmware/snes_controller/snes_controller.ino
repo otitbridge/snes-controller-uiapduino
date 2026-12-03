@@ -9,7 +9,7 @@
 #include "snes_diagnostic.h"
 
 void setup() {
-#if SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD
+#if SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD || SNES_SFC_GAMEPAD
   SnesReader::begin();
 #endif
 #if SNES_SFC_DIAGNOSTIC
@@ -27,7 +27,7 @@ void loop() {
   SnesDiagnostic::stageSample(SnesReader::read());
 #else
   uint16_t desiredButtons = 0;
-#if SNES_SFC_KEYBOARD
+#if SNES_SFC_KEYBOARD || SNES_SFC_GAMEPAD
   desiredButtons = SnesReader::read().pressed;
 #endif
 #if SNES_HID_TEST_INPUT

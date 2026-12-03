@@ -23,10 +23,16 @@
 #if SNES_SFC_KEYBOARD != 0 && SNES_SFC_KEYBOARD != 1
 #error "SNES_SFC_KEYBOARD must be 0 or 1."
 #endif
+#ifndef SNES_SFC_GAMEPAD
+#define SNES_SFC_GAMEPAD 0
+#endif
+#if SNES_SFC_GAMEPAD && (SNES_SFC_KEYBOARD || SNES_SFC_DIAGNOSTIC)
+#error "Choose one SFC output mode."
+#endif
 #if SNES_SFC_KEYBOARD && SNES_SFC_DIAGNOSTIC
 #error "Select either SFC keyboard or SFC diagnostic mode."
 #endif
-#if SNES_HID_TEST_INPUT && (SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD)
+#if SNES_HID_TEST_INPUT && (SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD || SNES_SFC_GAMEPAD)
 #error "Remove the PC5/GND jumper before using PC5 as the SFC CLOCK output."
 #endif
 
@@ -38,7 +44,7 @@ constexpr unsigned long kPollIntervalMs = 10;
 // External momentary switch to GND, INPUT_PULLUP; active LOW maps to B -> Z.
 constexpr uint8_t kTestInputPin = GPIO_PIN_7;
 #endif
-#if SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD
+#if SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD || SNES_SFC_GAMEPAD
 // Board silkscreen 7/8/9; these are not IC package pin numbers.
 constexpr uint8_t kClockPin = GPIO_PIN_7;  // PC5
 constexpr uint8_t kLatchPin = GPIO_PIN_8;  // PC6

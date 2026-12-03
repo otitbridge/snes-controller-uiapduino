@@ -20,7 +20,7 @@ def files(directory):
 
 
 def main(profile='sfc'):
-    if profile not in ('sfc', 'gamepad', 'gamepad-transport', 'gamepad-dpad'):
+    if profile not in ('sfc', 'gamepad', 'gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
         raise ValueError('Unknown core profile')
     root = Path(__file__).resolve().parent.parent
     subprocess.run(['python3', str(root / 'scripts/verify_arduino_core.py')], check=True)
@@ -34,13 +34,16 @@ def main(profile='sfc'):
     manifest_path = root / f'.local/{profile}-core-manifest.json'
     permitted = {Path('cores/arduino/uiapusb.c'), Path('cores/arduino/uiapusb.h'),
                  Path('cores/arduino/usb_config.h')}
-    if profile in ('gamepad', 'gamepad-transport', 'gamepad-dpad'):
+    if profile in ('gamepad', 'gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
         patches = [root / 'patches/uiap-1.2.15-gamepad.patch']
         permitted.add(Path('boards.txt'))
-        if profile in ('gamepad-transport', 'gamepad-dpad'):
+        if profile in ('gamepad-transport', 'gamepad-dpad', 'gamepad-powera'):
             patches.append(root / 'patches/uiap-1.2.15-gamepad-transport.patch')
         if profile == 'gamepad-dpad':
             patches.append(root / 'patches/uiap-1.2.15-gamepad-dpad.patch')
+
+        if profile == 'gamepad-powera':
+            patches.append(root / 'patches/uiap-1.2.15-gamepad-powera.patch')
 
     with tempfile.TemporaryDirectory(prefix=f'{profile}-core-', dir=root / '.local') as temp:
         prepared = Path(temp) / 'platform'
