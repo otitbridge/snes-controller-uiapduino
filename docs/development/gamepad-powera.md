@@ -13,7 +13,7 @@ UIAPduinoは既存のrv003usbの割り込み処理、ACK再送、GET_REPORTを�
 | USB認識の切り分け | `bash scripts/build_gamepad.sh neutral powera` | SFC端子を初期化せず、常に全解放・軸中央 |
 | 有線SFCコントローラー入力 | `bash scripts/build_gamepad.sh sfc powera` | [V1.4のSFC配線](../hardware.md)の7・8でCLOCKとLATCHを駆動し、9でDATAを読む |
 
-各構成のBINは `.local/build/gamepad-powera-neutral/snes_controller.ino.bin` と `.local/build/gamepad-powera-sfc/snes_controller.ino.bin` に生成される。[USB識別と書き込み方法](../build.md#usb識別と書き込み方法)に従い、選んだBINを `uiapflash` に指定する。
+各構成のBINは `.local/build/gamepad-powera-neutral/snes_controller.ino.bin` と `.local/build/gamepad-powera-sfc/snes_controller.ino.bin` に生成される。[基板への書き込み](../getting-started.md#基板への書き込み)に従い、選んだBINを `uiapflash` に指定する。
 
 ## 2026-12-03 の検証結果
 

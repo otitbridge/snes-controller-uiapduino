@@ -1,6 +1,6 @@
 # ビルド・書き込みと開発用ツール
 
-通常使用には[ビルド済みバイナリ](../releases/v1.0.0/README.md)を利用できます。ソースを変更する場合は `sfc-keyboard` をビルドします。初めて導入する場合は [配線からDelta設定までの手順](getting-started.md) を参照してください。ここでは環境・ビルド設定・開発用の検査コマンドを説明します。すべてプロジェクトのルートで実行します。
+最新版はSNES用とN64用のUSBゲームパッドです。macOSで以下の環境を準備し、プロジェクトのルートで使用するコントローラー用のコマンドを実行します。[配線・書き込み・Delta設定](getting-started.md)
 
 ## 開発環境
 
@@ -31,7 +31,16 @@ python3 scripts/verify_arduino_core.py
 
 [パッケージ索引](https://github.com/tarosay/board_manager_files/blob/main/package_uiap_hid_index.json)は可変です。固定版の取得物が記録と異なる場合は検証が失敗します。固定点・照合記録は [依存物の来歴](provenance.md) と [索引記録](evidence/p0-upstream-2026-11-10.json) を参照してください。
 
-## 通常版をビルドする
+## USBゲームパッドをビルドする
+
+| コントローラー | ビルドコマンド | 生成するBIN |
+| --- | --- | --- |
+| SNES／SFC | `bash scripts/build_gamepad.sh sfc powera` | `.local/build/gamepad-powera-sfc/snes_controller.ino.bin` |
+| N64 | `bash scripts/build_gamepad.sh n64 powera` | `.local/build/gamepad-powera-n64/n64_probe.ino.bin` |
+
+両方ともUIAPduino V1.4用です。配布用のファイル名と実機確認済みBINのSHA-256は[配布対象一覧](../releases/README.md#ゲームパッド版の配布対象)に記載しています。入力変換のホストテストは各版の検証記録を参照してください。[SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md)
+
+## 旧版のSNES USBキーボードをビルドする
 
 ```sh
 bash scripts/build_firmware.sh sfc-keyboard
@@ -76,7 +85,7 @@ shasum -a 256 .local/build/sfc-keyboard/snes_controller.ino.bin
 
 ## USB識別と書き込み方法
 
-通常版を使い、全ボタンを離してUSBを外します。RESETを押しながらMacへ接続し、接続直後にRESETを離します。
+ゲームパッド版のBINを選ぶ手順は[ゲームパッドの書き込み](getting-started.md#基板への書き込み)にあります。以下は旧キーボード版の例です。全ボタンを離してUSBを外します。RESETを押しながらMacへ接続し、接続直後にRESETを離します。
 
 ```sh
 .local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0/uiapflash --list
@@ -148,14 +157,6 @@ clang -std=c11 -Wall -Wextra -Werror scripts/read_keyboard_hid.c -framework IOKi
 能動的なGET_REPORT(Input)取得は `python3 scripts/read_keyboard_control.py 600` です。通常版のキーボード状態をcontrol要求で読む方法で、受動的なInterrupt IN記録とは区別してください。
 
 旧モードのサイズ、照合過程、診断用traceの詳細は [ビルドの開発記録](development/build-history.md) に保存しています。
-
-## 有線SNESゲームパッド版
-
-SNESを配線したV1.4では `bash scripts/build_gamepad.sh sfc powera` を実行します。USB認識だけを試す予備基板には `neutral powera` を使います。[書き込み対象のBINと実機結果](development/gamepad-powera.md)を参照してください。
-
-## 有線N64ゲームパッド試作版
-
-N64用に配線した予備V1.4で `bash scripts/build_gamepad.sh n64 powera` を使う。書き込み対象は `.local/build/gamepad-powera-n64/n64_probe.ino.bin`。N64の配線、Macでの測定手順、確認済みの入力は[N64の検証記録](development/n64-joybus.md)を参照。
 
 ## 以前のゲームパッド比較版
 

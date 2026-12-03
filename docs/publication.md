@@ -1,16 +1,23 @@
 # 資料の案内
 
-このリポジトリは、UIAPduino V1.4を内蔵したSFC USBキーボードのソース・導入手順・動作確認結果を提供します。現在の構成と使い方は利用者向け資料、制作経緯と試験の履歴は開発記録にまとめています。
-
-## 利用・製作する方へ
+## USBゲームパッド版
 
 | 知りたいこと | 資料 |
 | --- | --- |
-| 機能、構成図、キー割り当て、確認環境 | [README](../README.md) |
+| SNES用・N64用ファームの選び方 | [README](../README.md) |
+| 配線、書き込み、iPhoneのDelta設定 | [導入手順](getting-started.md) |
+| macOSでのビルド | [ビルド詳細](build.md) |
+| 配布予定のBINとハッシュ | [ゲームパッド版の配布対象](../releases/README.md#ゲームパッド版の配布対象) |
+| 実機で確認した入力とゲーム操作 | [SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md) |
+
+## 旧版のSNES USBキーボード
+
+| 知りたいこと | 資料 |
+| --- | --- |
 | インストール不要の入力確認 | [ブラウザ試験画面](https://otitbridge.github.io/snes-controller-uiapduino/) |
 | 必要な部品と内蔵用の収納構成 | [部品と構成](hardware.md) |
 | 5本の配線と端子番号 | [配線](wiring.md) |
-| 配布バイナリ、ビルド・Delta設定・内蔵後の確認 | [導入手順](getting-started.md) |
+| 配布バイナリ、ビルド・Delta設定・内蔵後の確認 | [導入手順](getting-started-keyboard.md) |
 | 開発環境、FQBN、書き込み、テスト | [ビルド詳細](build.md) |
 | 同時押しの規則、入力確認、USB状態管理 | [ファームウェア仕様](sfc-keyboard.md) |
 | 症状への対処と未確認事項 | [既知の問題](known-issues.md) |
@@ -28,13 +35,13 @@
 
 `.local/` のツール・ビルド成果物・生ログや、機器固有ログの `docs/evidence/local/` はGit対象外です。ゲームROM・BIOSは同梱していません。[内部配置と完成外観の写真](hardware.md#内蔵用部材と写真) を収録しています。SFC基板の接続点の接写と内蔵加工図は未収録です。組立後の確認結果は製作者報告として記録し、独立した入力ログは同梱していません。
 
-## ビルド済みファームウェアの配布
+## 旧キーボード版の配布物
 
-[GitHub Releases](https://github.com/otitbridge/snes-controller-uiapduino/releases/latest)で、通常版BINと導入用ZIPを配布します。ZIPには手順・照合用ハッシュ・書き込みツール取得スクリプト・プロジェクトソース・上流コア・ライセンスを含みます。書き込みツール本体は上流から取得します。
+[GitHub Releases](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v1.0.0)で、通常版BINと導入用ZIPを配布します。ZIPには手順・照合用ハッシュ・書き込みツール取得スクリプト・プロジェクトソース・上流コア・ライセンスを含みます。書き込みツール本体は上流から取得します。
 
 利用者は[配布版の手順](../releases/v1.0.0/README.md)、更新する開発者は[リリース作成手順](../releases/README.md)を参照してください。ローカルのビルド成果物全体をGitへ追加する運用にはしていません。
 
-## 入力確認画面の公開方法
+## キーボード入力確認画面の公開方法
 
 GitHub Pagesには [12ボタン用の試験画面](../tests/sfc_keyboard_probe.html) だけを `index.html` として公開します。[単キー診断用](../tests/keyboard_probe.html) は開発資料としてリポジトリ内に残します。
 

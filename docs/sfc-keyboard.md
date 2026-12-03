@@ -1,12 +1,23 @@
 # SFCキーボードの仕様と入力確認
 
-`sfc-keyboard` はSFCコントローラーの12ボタンをUSB HIDキーボードへ変換する通常版です。CLOCK＝UIAPduinoの7、LATCH＝8、DATA＝9、電源＝5VとGNDを使用します。接続は [配線表](wiring.md#接続表)、導入は [ビルド・書き込み手順](getting-started.md) を参照してください。
+`sfc-keyboard` はSFCコントローラーの12ボタンをUSB HIDキーボードへ変換する旧キーボード版です。CLOCK＝UIAPduinoの7、LATCH＝8、DATA＝9、電源＝5VとGNDを使用します。接続は [配線表](wiring.md#接続表)、導入は [ビルド・書き込み手順](getting-started-keyboard.md) を参照してください。
 
 ## 入力とUSB出力
 
-約10msごとにSFCの16ビットを読み取り、LOWを押下として下位12ビットを使用します。読み取り順はB、Y、SELECT、START、上、下、左、右、A、X、L、Rです。キー割り当ては [README](../README.md#キー割り当て) に記載しています。SELECTは既定でTabです。開発ブランチの切り替え機能は次項を参照してください。
+約10msごとにSFCの16ビットを読み取り、LOWを押下として下位12ビットを使用します。読み取り順はB、Y、SELECT、START、上、下、左、右、A、X、L、Rです。SELECTは既定でTabです。開発ブランチの切り替え機能は次項を参照してください。
 
 レポートは修飾キー1バイト、予約1バイト、キー6枠の計8バイトです。修飾キーは使用しません。USBではKeyboard+Mouseとして列挙されますが、マウス操作は出力しません。
+
+## キー割り当て
+
+| SFCボタン | USBキー | SFCボタン | USBキー |
+| --- | --- | --- | --- |
+| B | Z | A | X |
+| Y | A | X | S |
+| SELECT | **Tab** | START | Enter |
+| 上 | 上矢印 | 下 | 下矢印 |
+| 左 | 左矢印 | 右 | 右矢印 |
+| L | Q | R | W |
 
 ## 起動時SELECTによる切り替え（開発版）
 
