@@ -2,12 +2,14 @@
 
 ## ゲームパッド版の配布対象
 
-最新版のビルド済みファームウェアは、UIAPduino V1.4向けのUSBゲームパッド専用BINを2本配布する予定です。ファイル名の `v1.4` は対象基板のバージョンです。公開前は[ソースからビルド](../docs/build.md#usbゲームパッドをビルドする)できます。
+[v2.0.0](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.0.0)のZIPにはSFCとN64それぞれの初回用（install）と更新用（update）が入っています。[導入手順](../docs/getting-started.md)
 
-| コントローラー | 配布予定名 | 実機確認済みBINのサイズ | SHA-256 |
-| --- | --- | ---: | --- |
-| SNES／SFC | `uiapduino-v1.4-snes-gamepad.bin` | 5,756バイト | `426ef18d97ea6eda8005ebafc79126c5b88166917d6dc80f2175682643cde4b7` |
-| N64 | `uiapduino-v1.4-n64-gamepad.bin` | 4,500バイト | `4e1d37d1479ba14e0799156244b6af1246c7826ccf1c31ef0c2f0ef9a21d9447` |
+| BIN | バイト数 | SHA-256 |
+|---|---:|---|
+| `n64-install.bin` | 16230 | `33683ee1f899c6c7497db8d74707d3b60575f3d203b3a30510d1e1098c267fd2` |
+| `n64-update.bin` | 7132 | `764993e3eac5805e4acfac87053c206347fc00cbb645c7a72e73c679af304826` |
+| `sfc-install.bin` | 16230 | `a198782d8f2cce7bf973981f469cc0fa86f1966eec38981e233ab263499d6de1` |
+| `sfc-update.bin` | 8432 | `ad4f69fb5f8c38eeb3437ba3e4a69d87719ceed97fe504b739402020c6fc6a60` |
 
 ## 旧版 v1.0.0 の再生成
 

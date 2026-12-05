@@ -1,47 +1,39 @@
 # USBゲームパッドの導入とDeltaの設定
 
-対象は初期5V設定のUIAPduino V1.4です。macOSで、使用するコントローラー用のファームウェアを1本書き込みます。ビルド済みゲームパッド版の公開までは、このリポジトリのルートで次のコマンドを実行し、続いてSNES版またはN64版の手順へ進んでください。[開発環境](build.md#開発環境)
-
-```sh
-bash scripts/setup_arduino.sh
-```
+[v2.0.0のリリース](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.0.0)から `uiap-gamepads-v2.0.0.zip` をダウンロードし、展開したフォルダーをターミナルで開きます。macOSとPython 3を使用します。
 
 ## SNES版
 
-```sh
-bash scripts/build_gamepad.sh sfc powera
-gamepad_bin=.local/build/gamepad-powera-sfc/snes_controller.ino.bin
-```
-
-配布予定名は `uiapduino-v1.4-snes-gamepad.bin` です。電源は5V、CLOCKは端子7、LATCHは8、DATAは9を使います。GNDを含む5本の接続先を確認し、下の手順で書き込んでください。[SNES配線表](wiring.md#接続表)
+電源は5V、CLOCKは端子7、LATCHは8、DATAは9です。[SNES配線表](wiring.md#接続表)
 
 ## N64版
 
+**SNES版の端子7は5VのCLOCK出力です。基板からコントローラーとSNES配線を外してN64版を書き込んでください。** 書き込み後、USBを外してN64の電源を3.3V、GNDをGND、DATAを端子7へ接続し、DATAと3.3Vの間に1 kΩを入れます。[N64配線表](development/n64-joybus.md#配線)
+
+## 初回導入
+
+展開したフォルダーでBINのハッシュを照合し、書き込みツールを準備します。
+
 ```sh
-bash scripts/build_gamepad.sh n64 powera
-gamepad_bin=.local/build/gamepad-powera-n64/n64_probe.ino.bin
+shasum -a 256 -c SHA256SUMS
+bash scripts/setup_uiapflash.sh .local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0
 ```
 
-配布予定名は `uiapduino-v1.4-n64-gamepad.bin` です。**SNES版の端子7は5VのCLOCK出力です。N64コントローラーとSNES用の配線を外し、先にN64版を書き込んでください。** N64版の書き込み後、USBを外して、N64の電源を3.3V、GNDをGND、DATAを端子7へ接続し、DATAと3.3Vの間に1 kΩの抵抗を入れます。[N64の配線](development/n64-joybus.md#配線)
+コントローラーを外し、RESETを押したままMacへUSBを挿して直後に離します。使用する版を選んで次を実行します。SFC版は `sfc`、N64版は `n64` を指定します。
 
-## 基板への書き込み
+```sh
+python3 scripts/flash_n64_usb_update.py install --controller sfc
+```
 
-1. USBを外し、コントローラーを外した基板のRESETを押しながらMacにUSB接続します。挿した直後にRESETを離します。
-2. 上で `gamepad_bin` を設定したターミナルで次を実行します。書き込みモードの基板が1台で、製品名が `32V003`、識別値が `1209:B803` であることを確認します。
+照合後にUSBを外し、選んだコントローラーを配線します。
 
-   ```sh
-   flash_tool=.local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0/uiapflash
-   "$flash_tool" --list
-   shasum -a 256 "$gamepad_bin"
-   ```
+## 次回からの更新
 
-3. ハッシュを[実機確認済みBINの一覧](../releases/README.md#ゲームパッド版の配布対象)と照合してから書き込みます。
+同じコントローラーのA＋B＋STARTだけを先に押してMacへUSBを挿し、約3秒保持して離します。`UIAP Gamepad Update` が現れたら、更新する版の配布フォルダーで次を実行します。N64版は末尾を `n64` にします。
 
-   ```sh
-   "$flash_tool" --verbose --flash-size 16384 "$gamepad_bin"
-   ```
-
-4. 読み戻し照合と書き込みの完了を確認し、USBを外します。選んだ版の配線表に従い、対応するコントローラーを接続します。
+```sh
+python3 scripts/flash_n64_usb_update.py update --controller sfc
+```
 
 ## iPhoneで使う
 

@@ -2,12 +2,7 @@
 
 UIAPduino V1.4を使って、純正のSNES（スーパーファミコン／SFC）またはN64コントローラーでiPhoneのDeltaを操作できます。最新版のファームウェアはどちらもUSBゲームパッド専用です。使うコントローラーに合わせて1本を選び、基板に書き込みます。
 
-| コントローラー | ビルド済みBINの配布予定名 | Deltaのプレイヤー1に表示される名前 | 配線・書き込み |
-| --- | --- | --- | --- |
-| SNES／SFC | `uiapduino-v1.4-snes-gamepad.bin` | `SNES Switch Wired` | [SNESの配線](docs/wiring.md#接続表)・[導入手順](docs/getting-started.md#snes版) |
-| N64 | `uiapduino-v1.4-n64-gamepad.bin` | `N64 Switch Wired` | [N64の配線](docs/development/n64-joybus.md#配線)・[導入手順](docs/getting-started.md#n64版) |
-
-ゲームパッド版のBINは公開準備中です。現在はmacOSでソースからビルドできます。[ビルド・書き込み・Delta設定](docs/getting-started.md)
+**v2.0.0** はSFC・N64両方のビルド済みBINを同梱しています。初回は基板のRESETを使用し、次回からはA＋B＋STARTを押したままMacへUSB接続して更新できます。[リリースZIP](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.0.0)・[配線と初回導入](docs/getting-started.md)
 
 ## コントローラーの入力をブラウザで確認する
 
@@ -17,8 +12,8 @@ SFC版では赤いAを押して離すと、図で押下と解放を確認でき�
 
 ## 実機で確認したこと
 
-- **SNES／SFC**では、Macで12入力すべての押下と解放を確認しました。iPhoneのDeltaでは、GBAタイトルで十字キーとA・Bが動作しました。SNESタイトルでのX・Y・L・R・SELECT・STARTの確認は保留です。[SNES版の検証記録](docs/development/gamepad-powera.md)
-- **N64**では、iPhoneで14入力の押下・解放と、3Dスティックの浅い傾き・深い傾き・中央復帰を確認しました。DeltaのN64標準設定で『スマブラ』の攻撃、しゃがみ、Cボタン4方向でのジャンプ、STARTでの一時停止・再開を確認済みです。[N64版の検証記録](docs/development/n64-joybus.md)
+- **SNES／SFCの更新対応版**は公開入力テスターで動作確認済みです。従来のゲームパッド版では、Macで12入力すべての押下と解放を確認しました。iPhoneのDeltaでは、GBAタイトルで十字キーとA・Bが動作しました。SNESタイトルでのX・Y・L・R・SELECT・STARTの確認は保留です。[SNES版の検証記録](docs/development/gamepad-powera.md)
+- **N64の更新対応版**はiPhoneのDeltaで『マリオカート64』と『スマブラ』の実ゲームを確認しました。従来版では、iPhoneで14入力の押下・解放と、3Dスティックの浅い傾き・深い傾き・中央復帰を確認しました。DeltaのN64標準設定で『スマブラ』の攻撃、しゃがみ、Cボタン4方向でのジャンプ、STARTでの一時停止・再開を確認済みです。[N64版の検証記録](docs/development/n64-joybus.md)
 
 ## 旧版のSNES USBキーボード
 

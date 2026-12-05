@@ -7,7 +7,7 @@
 | SNES用・N64用ファームの選び方 | [README](../README.md) |
 | 配線、書き込み、iPhoneのDelta設定 | [導入手順](getting-started.md) |
 | macOSでのビルド | [ビルド詳細](build.md) |
-| 配布予定のBINとハッシュ | [ゲームパッド版の配布対象](../releases/README.md#ゲームパッド版の配布対象) |
+| 配布中のBINとハッシュ | [ゲームパッド版の配布対象](../releases/README.md#ゲームパッド版の配布対象) |
 | SafariでSFCのゲームパッド入力を確認 | [SFC入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/sfc/) |
 | SafariでN64の入力を確認 | [N64入力テスト](https://otitbridge.github.io/snes-controller-uiapduino/n64/) |
 | 実機で確認した入力とゲーム操作 | [SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md) |
