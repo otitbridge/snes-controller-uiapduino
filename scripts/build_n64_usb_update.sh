@@ -7,7 +7,7 @@ project="$PWD"
 controller="${1:-n64}"
 case "$controller" in
   n64) sketch=n64_probe; cpp_mode=-DUIAP_N64_GAMEPAD=1; c_mode=$cpp_mode ;;
-  sfc) sketch=snes_controller; cpp_mode=-DSNES_SFC_GAMEPAD=1; c_mode= ;;
+  sfc) sketch=snes_controller; cpp_mode=-DSNES_SFC_GAMEPAD=1; c_mode=-DUIAP_UID_SERIAL=1 ;;
   *) echo "Expected n64 or sfc" >&2; exit 2 ;;
 esac
 out="$project/.local/build/$controller-usb-update"

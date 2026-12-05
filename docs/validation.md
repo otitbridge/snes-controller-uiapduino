@@ -101,6 +101,17 @@ Tab通常版を搭載した内蔵構成について、以下を確認してい�
 
 DeltaではSFCをPlayer 1とPlayer 2に割り当て、それぞれ独立して操作できた。さらにN64をPlayer 3に割り当て、SFC 2台とN64 1台を接続した状態でPlayer 3も操作できた。
 
+### 同じSFC更新用BINでの確認
+
+UIAPduino V1.4の2台に同じ `sfc-update.bin`（8,532バイト、SHA-256 `2f8ba80dadca5064f2c1d8fda0b175323e29b675ed16984409eac0d2801af63c`）を書き込み、両方とも全セクタの一致を確認した。このSFC版はUSBの開始前にCH32V003の `UNIID1` と `UNIID2` を読み、各8桁、計16桁のUSBシリアル番号を生成する。
+
+| 確認条件 | 実機での結果 |
+| --- | --- |
+| Macに2台を順番に通常接続 | 製品名はともに `SNES Switch Wired` で、シリアル番号は基板ごとに異なった。同じポートに挿し直しても、それぞれ再接続前の16桁と一致した。 |
+| 1台目をA＋B＋STARTで更新モードにして同じBINを再適用 | 1周目で全セクタが一致し、再書き込みを省略した。通常起動に戻るとシリアル番号は再適用前と一致した。 |
+| iPhoneの同じハブにSFCを2台接続 | GameControllerProbeが2台を検出し、DeltaでPlayer 1とPlayer 2を独立して操作できた。 |
+| さらに既存のN64版を1台接続 | iPhoneで計3台を検出し、DeltaでSFCのPlayer 1・2とN64のPlayer 3をそれぞれ独立して操作できた。 |
+
 ## ビルド・ホストテスト
 
 通常構成とAddressSanitizer／UndefinedBehaviorSanitizerで、以下を検査しています。

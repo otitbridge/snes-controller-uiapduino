@@ -44,6 +44,7 @@ def main(profile='sfc'):
 
         if profile == 'gamepad-powera':
             patches.append(root / 'patches/uiap-1.2.15-gamepad-powera.patch')
+            patches.append(root / 'patches/uiap-1.2.15-gamepad-uid.patch')
 
     with tempfile.TemporaryDirectory(prefix=f'{profile}-core-', dir=root / '.local') as temp:
         prepared = Path(temp) / 'platform'
