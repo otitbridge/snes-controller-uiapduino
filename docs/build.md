@@ -40,6 +40,8 @@ python3 scripts/verify_arduino_core.py
 
 両方ともUIAPduino V1.4用です。配布用のファイル名と実機確認済みBINのSHA-256は[配布対象一覧](../releases/README.md#ゲームパッド版の配布対象)に記載しています。入力変換のホストテストは各版の検証記録を参照してください。[SNES版](development/gamepad-powera.md)・[N64版](development/n64-joybus.md)
 
+予備V1.4で、起動時にN64のA＋B＋STARTを押してMacから更新できる開発版も検証しました。[3ボタン更新版のビルド・初回導入・更新手順](development/n64-usb-update.md)
+
 ## 旧版のSNES USBキーボードをビルドする
 
 ```sh

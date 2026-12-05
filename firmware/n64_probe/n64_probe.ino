@@ -6,8 +6,15 @@
 extern "C" void n64PublishNeutral(void);
 extern "C" void n64GamepadPoll(void);
 
+#ifdef UIAP_UPDATE_CRC32
+void n64CheckUsbUpdate();
+#endif
+
 void setup() {
   joybusBegin();
+#ifdef UIAP_UPDATE_CRC32
+  n64CheckUsbUpdate();
+#endif
   n64PublishNeutral();
   uiapusb_begin();
 }

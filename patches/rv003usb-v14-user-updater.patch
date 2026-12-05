@@ -1,0 +1,41 @@
+diff --git a/bootloader/bootloader.c b/bootloader/bootloader.c
+index d281f85..d35e552 100644
+--- a/bootloader/bootloader.c
++++ b/bootloader/bootloader.c
+@@ -40,11 +40,11 @@
+ 
+ // Timeout for bootloader after power-up, set to 0 to stay in bootloader forever
+ // 75ms per unit; 67 ~= 5s
+-#define BOOTLOADER_TIMEOUT_PWR 7
++#define BOOTLOADER_TIMEOUT_PWR 0
+ 
+ // Timeout (reset) for bootloader once USB Host is detected, set to 0 to stay in bootloader forever
+ // 75ms per unit; 0 costs 28 Bytes, >0 costs 48 Bytes; Comment out if not used
+-#define BOOTLOADER_TIMEOUT_USB 0
++// The controller gesture is already confirmed. Stay until the upload finishes.
+ 
+ // Timeout Timebase; Careful: Constant works out to a single lbu instruction. Changes may result in bigger code
+ // -0x100000 = 302ms; -0x040000 = 75ms;
+@@ -262,8 +262,7 @@ int main()
+ 	// enable interrupt
+ 	NVIC_EnableIRQ( EXTI7_0_IRQn );
+ 
+-	if (!(RCC->RSTSCKR & (1<<26)))
+-		boot_usercode();
++	// Entered explicitly by the gamepad after its startup gesture.
+ 
+ 	// Bootloader timeout / localpad: 
+ 	// localpad counting up to 0 is used for timeout
+diff --git a/bootloader/usb_config.h b/bootloader/usb_config.h
+index 48db074..1a7b1bd 100644
+--- a/bootloader/usb_config.h
++++ b/bootloader/usb_config.h
+@@ -107,7 +107,7 @@ static const uint8_t config_descriptor[] = {  //Mostly stolen from a USB mouse I
+ //Ever wonder how you have more than 6 keys down at the same time on a USB keyboard?  It's easy. Enumerate two keyboards!
+ 
+ #define STR_MANUFACTURER u""
+-#define STR_PRODUCT      u"32V003"
++#define STR_PRODUCT      u"UIAP Gamepad Update"
+ #define STR_SERIAL       u""
+ 
+ struct usb_string_descriptor_struct {
