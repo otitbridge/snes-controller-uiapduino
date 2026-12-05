@@ -95,6 +95,12 @@ Tab通常版を搭載した内蔵構成について、以下を確認してい�
 
 対象ページは `6b8c547` で公開したSFC配置の12ボタン用画面です。[確認記録](evidence/public-probe-validation-2026-11-11.json) を参照してください。
 
+## iPhoneでの複数台接続（2026-12-05）
+
+同じUSBハブに公開SFC版を2台接続すると、GameControllerProbeの検出は1台だった。2台目のUSBシリアル番号だけを `UIAPSNES01` から `UIAPSNES02` に変更し、1台目、2台目の順に接続すると2台を検出した。製品名はどちらも `SNES Switch Wired`。
+
+DeltaではSFCをPlayer 1とPlayer 2に割り当て、それぞれ独立して操作できた。さらにN64をPlayer 3に割り当て、SFC 2台とN64 1台を接続した状態でPlayer 3も操作できた。
+
 ## ビルド・ホストテスト
 
 通常構成とAddressSanitizer／UndefinedBehaviorSanitizerで、以下を検査しています。
