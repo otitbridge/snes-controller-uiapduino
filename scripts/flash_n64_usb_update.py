@@ -9,9 +9,11 @@ import subprocess
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("install", "update"))
-    mode = parser.parse_args().mode
+    parser.add_argument("--controller", choices=("n64", "sfc"), default="n64")
+    args = parser.parse_args()
+    mode, controller = args.mode, args.controller
     root = Path(__file__).resolve().parents[1]
-    image = root / ".local/build/n64-usb-update" / f"n64-{mode}.bin"
+    image = root / f".local/build/{controller}-usb-update" / f"{controller}-{mode}.bin"
     tool = root / ".local/arduino-data/packages/UIAP_HID/tools/uiapflash/1.0.0/uiapflash"
     expected, limit = ("32V003", 16384) if mode == "install" else ("UIAP Gamepad Update", 14336)
     if not image.is_file() or not 0 < image.stat().st_size <= limit:

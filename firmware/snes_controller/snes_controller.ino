@@ -15,9 +15,28 @@ bool suppressBootSelect = false;
 }
 #endif
 
+#if SNES_SFC_GAMEPAD && defined(UIAP_UPDATE_CRC32)
+#include "gamepad_update.h"
+
+static void checkStartupUpdate() {
+  constexpr uint16_t chord = SnesHid::kA | SnesHid::kB | SnesHid::kStart;
+  const uint32_t start = millis();
+  while (SnesReader::read().pressed == chord) {
+    if (millis() - start >= 1000) {
+      GamepadUpdater::enterIfInstalled();
+      return;
+    }
+    delay(BoardConfig::kPollIntervalMs);
+  }
+}
+#endif
+
 void setup() {
 #if SNES_SFC_DIAGNOSTIC || SNES_SFC_KEYBOARD || SNES_SFC_GAMEPAD
   SnesReader::begin();
+#if SNES_SFC_GAMEPAD && defined(UIAP_UPDATE_CRC32)
+  checkStartupUpdate();
+#endif
 #endif
 #if SNES_SFC_KEYBOARD
   // Reader::begin() already allows 20 ms for power settling. Require SELECT

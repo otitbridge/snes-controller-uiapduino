@@ -49,6 +49,6 @@ bash scripts/build_n64_usb_update.sh
 
 通常版のビルドも再実行し、N64の従来BINは記録済みのSHA-256と一致した。N64入力変換テストと既存のホストテストも通過した。
 
-工場出荷時のブートローダーとオプションバイトはそのまま使う。以前の試験では、3ボタン検出後にBOOT設定を書いてソフトウェアリセットした場合も、給電中に物理RESETを短く押した場合も、Macではゲームパッドに戻った。この方式による実機確認はN64版とMacの組み合わせ。SNES版への組み込みと、この更新版でのiPhone／Delta再確認は別工程とする。
+工場出荷時のブートローダーとオプションバイトはそのまま使う。以前の試験では、3ボタン検出後にBOOT設定を書いてソフトウェアリセットした場合も、給電中に物理RESETを短く押した場合も、Macではゲームパッドに戻った。このN64更新版の実機確認にはMacを使用した。iPhone／Deltaでの再確認は保留。[SFC移植版の実機結果](sfc-usb-update.md)
 
 更新コードはUIAP版rv003usbのUSB転送処理を使い、USB名、待機条件、ユーザー領域での起動位置を変更した。ビルドスクリプトが上流ソースとコンパイラの版を固定する。[UIAP V1.4の書き込み手順](https://www.uiap.jp/uiapduino/pro-micro/ch32v003/v1dot4)・[UIAP版rv003usbの固定版](https://github.com/YuukiUmeta-UIAP/rv003usb/tree/7ae2940676df0e1dcdad906ea7b1c9fff6c0b971/bootloader)・[uiapflash v1.0.0](https://github.com/tarosay/uiapflash/tree/v1.0.0)

@@ -4,7 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 project="$PWD"
-out="$project/.local/build/n64-usb-update"
+controller="${1:-n64}"
+case "$controller" in
+  n64) sketch=n64_probe; cpp_mode=-DUIAP_N64_GAMEPAD=1; c_mode=$cpp_mode ;;
+  sfc) sketch=snes_controller; cpp_mode=-DSNES_SFC_GAMEPAD=1; c_mode= ;;
+  *) echo "Expected n64 or sfc" >&2; exit 2 ;;
+esac
+out="$project/.local/build/$controller-usb-update"
 cache="$project/.local/upstream"
 revision=7ae2940676df0e1dcdad906ea7b1c9fff6c0b971
 source_dir="$cache/rv003usb-$revision"
@@ -52,20 +58,22 @@ if not 0 < len(code) <= 2048:
 print(f"-DUIAP_UPDATE_BYTES={len(code)} -DUIAP_UPDATE_CRC32=0x{zlib.crc32(code):08x}U")
 PY
 )"
+cp -R "firmware/$sketch" "$work/$sketch"
+cp "$loader/gamepad_update.h" "$work/$sketch/"
 .local/bin/arduino-cli --config-file .local/gamepad-powera-arduino-cli.yaml --no-color compile \
   --fqbn 'UIAP_HID:ch32v:CH32V003:pnum=V14,clock=48MHz_HSI,usb=gamepad,xserial=none,opt=oslto,dbg=none,rtlib=none,pwm=default,upload_method=uiapflash' \
-  --build-property "compiler.cpp.extra_flags=-DUIAP_N64_GAMEPAD=1 $cpp_flags" \
-  --build-property 'compiler.c.extra_flags=-DUIAP_N64_GAMEPAD=1' \
-  --build-path "$work/app" firmware/n64_probe
-python3 - "$work/app/n64_probe.ino.bin" "$work" <<'PY'
+  --build-property "compiler.cpp.extra_flags=$cpp_mode $cpp_flags" \
+  --build-property "compiler.c.extra_flags=$c_mode" \
+  --build-path "$work/app" "$work/$sketch"
+python3 - "$work/app/$sketch.ino.bin" "$work" "$controller" <<'PY'
 import pathlib, sys
 app = pathlib.Path(sys.argv[1]).read_bytes()
 work = pathlib.Path(sys.argv[2])
 limit = 14336
 if not 0 < len(app) <= limit:
     sys.exit("Gamepad exceeds the 14 KiB update partition")
-(work / "n64-install.bin").write_bytes(app.ljust(limit, b"\xff") + (work / "updater.bin").read_bytes())
-(work / "n64-update.bin").write_bytes(app)
+(work / f"{sys.argv[3]}-install.bin").write_bytes(app.ljust(limit, b"\xff") + (work / "updater.bin").read_bytes())
+(work / f"{sys.argv[3]}-update.bin").write_bytes(app)
 PY
-mv "$work/n64-install.bin" "$work/n64-update.bin" "$out/"
-(cd "$out" && shasum -a 256 n64-install.bin n64-update.bin)
+mv "$work/$controller-install.bin" "$work/$controller-update.bin" "$out/"
+(cd "$out" && shasum -a 256 "$controller-install.bin" "$controller-update.bin")
