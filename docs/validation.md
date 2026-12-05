@@ -112,6 +112,13 @@ UIAPduino V1.4の2台に同じ `sfc-update.bin`（8,532バイト、SHA-256 `2f8b
 | iPhoneの同じハブにSFCを2台接続 | GameControllerProbeが2台を検出し、DeltaでPlayer 1とPlayer 2を独立して操作できた。 |
 | さらに既存のN64版を1台接続 | iPhoneで計3台を検出し、DeltaでSFCのPlayer 1・2とN64のPlayer 3をそれぞれ独立して操作できた。 |
 
+### SFC・N64両版を固有シリアル番号対応にした3台での確認
+
+N64基板をA＋B＋STARTで更新モードにし、SFC版と同じ方式でシリアル番号を生成する `n64-update.bin`（7,224バイト、SHA-256 `f68f581007e1e039cedde1050df7727a27f201803ca65cdb7cb11364d0666df6`）を書き込んだ。2周目の照合で全セクタが一致した。
+
+- MacではN64が `N64 Switch Wired` として認識された。16桁のUSBシリアル番号はSFC 2台のどちらとも異なり、N64をUSBから抜いて通常接続し直しても全桁が一致した。
+- 固有シリアル番号対応のSFC 2台とN64 1台をiPhoneの同じUSBハブに接続すると、GameControllerProbeが3台を同時に検出した。DeltaでSFCをPlayer 1・2、N64をPlayer 3に割り当て、3人分の入力をそれぞれ独立して操作できた。
+
 ## ビルド・ホストテスト
 
 通常構成とAddressSanitizer／UndefinedBehaviorSanitizerで、以下を検査しています。
