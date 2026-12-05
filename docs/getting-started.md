@@ -1,6 +1,6 @@
 # USBゲームパッドの導入とDeltaの設定
 
-[v2.0.0のリリース](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.0.0)から `uiap-gamepads-v2.0.0.zip` をダウンロードし、展開したフォルダーをターミナルで開きます。macOSとPython 3を使用します。
+[v2.1.0のリリース](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.1.0)から `uiap-gamepads-v2.1.0.zip` をダウンロードし、展開したフォルダーをターミナルで開きます。macOSとPython 3を使用します。
 
 ## SNES版
 

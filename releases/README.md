@@ -2,14 +2,14 @@
 
 ## ゲームパッド版の配布対象
 
-[v2.0.0](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.0.0)のZIPにはSFCとN64それぞれの初回用（install）と更新用（update）が入っています。[導入手順](../docs/getting-started.md)
+[v2.1.0](https://github.com/otitbridge/snes-controller-uiapduino/releases/tag/v2.1.0)のZIPにはSFCとN64それぞれの初回用（install）と更新用（update）が入っています。[導入手順](../docs/getting-started.md)
 
 | BIN | バイト数 | SHA-256 |
 |---|---:|---|
-| `n64-install.bin` | 16230 | `33683ee1f899c6c7497db8d74707d3b60575f3d203b3a30510d1e1098c267fd2` |
-| `n64-update.bin` | 7132 | `764993e3eac5805e4acfac87053c206347fc00cbb645c7a72e73c679af304826` |
-| `sfc-install.bin` | 16230 | `a198782d8f2cce7bf973981f469cc0fa86f1966eec38981e233ab263499d6de1` |
-| `sfc-update.bin` | 8432 | `ad4f69fb5f8c38eeb3437ba3e4a69d87719ceed97fe504b739402020c6fc6a60` |
+| `n64-install.bin` | 16230 | `fe9ad251ebdb99244da10eaa1d0f29741b5e7a00f33c14064c4dbaf5cc14c57c` |
+| `n64-update.bin` | 7224 | `f68f581007e1e039cedde1050df7727a27f201803ca65cdb7cb11364d0666df6` |
+| `sfc-install.bin` | 16230 | `72c5c0cc250b9fff146bbd3fb212648a2265e3bab562b1447e6bbeb61065da48` |
+| `sfc-update.bin` | 8532 | `2f8ba80dadca5064f2c1d8fda0b175323e29b675ed16984409eac0d2801af63c` |
 
 ## 旧版 v1.0.0 の再生成
 
